@@ -8,7 +8,7 @@ import {
   type PackageConfig,
 } from './config.js';
 
-export const DEFAULT_MESSAGE_TEMPLATE = '**${releases}**\n\n${notes}';
+export const DEFAULT_MESSAGE_TEMPLATE = '# ${releases}\n\n${notes}';
 
 /** Upper bound of the message text; the limits of Slack and Teams are at 40000 and about 28 KB. */
 const MAX_TEXT_LENGTH = 20_000;
@@ -226,12 +226,48 @@ export function toSlack(markdown: string): string {
     .replace(/^([ \t]*)[*-][ \t]+/gm, '$1• ');
 }
 
-/** Teams cards have no headings and need blank lines for line breaks. */
-export function toTeams(markdown: string): string {
-  return markdown
-    .replace(/^#{1,6}[ \t]+(.+?)[ \t]*#*$/gm, '**$1**')
-    .replace(/\n{2,}/g, '\n\n')
-    .replace(/(?<!\n)\n(?!\n)/g, '\n\n');
+const TEAMS_HEADING_SIZES = ['Large', 'Medium'] as const;
+
+/** Teams text blocks have no headings: every heading becomes its own bold block (h1 large, h2 medium). */
+export function toTeamsBlocks(markdown: string): Array<unknown> {
+  const blocks: Array<unknown> = [];
+  let body: Array<string> = [];
+
+  const flush = (): void => {
+    const text = body
+      .join('\n')
+      .replace(/\n{2,}/g, '\n\n')
+      .replace(/(?<!\n)\n(?!\n)/g, '\n\n')
+      .trim();
+
+    if (text) {
+      blocks.push({type: 'TextBlock', text, wrap: true});
+    }
+
+    body = [];
+  };
+
+  for (const line of markdown.split('\n')) {
+    const heading = /^(#{1,6})[ \t]+(.+?)[ \t]*#*$/.exec(line);
+
+    if (heading) {
+      flush();
+      blocks.push({
+        type: 'TextBlock',
+        text: heading[2],
+        weight: 'Bolder',
+        size: TEAMS_HEADING_SIZES[(heading[1]?.length ?? 0) - 1] ?? 'Default',
+        wrap: true,
+        ...(blocks.length > 0 && {separator: true, spacing: 'Medium'}),
+      });
+    } else {
+      body.push(line);
+    }
+  }
+
+  flush();
+
+  return blocks;
 }
 
 export function messagePayload(message: Message): unknown {
@@ -251,7 +287,7 @@ export function messagePayload(message: Message): unknown {
               $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
               type: 'AdaptiveCard',
               version: '1.4',
-              body: [{type: 'TextBlock', text: toTeams(text), wrap: true}],
+              body: toTeamsBlocks(text),
             },
           },
         ],

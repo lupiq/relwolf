@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {
   messagePayload,
   toSlack,
-  toTeams,
+  toTeamsBlocks,
   validWebhookUrl,
   type Message,
 } from '../src/notify.js';
@@ -31,8 +31,38 @@ describe('notify', () => {
     );
   });
 
-  it('turns headings into bold text and single into blank lines for Teams', () => {
-    expect(toTeams('## Fixes\n- a\n- b')).toBe('**Fixes**\n\n- a\n\n- b');
+  it('turns headings into sized blocks and single into blank lines for Teams', () => {
+    expect(
+      toTeamsBlocks('# Title\n\n## Fixes\n- a\n- b\n### Minor\ntext'),
+    ).toEqual([
+      {
+        type: 'TextBlock',
+        text: 'Title',
+        weight: 'Bolder',
+        size: 'Large',
+        wrap: true,
+      },
+      {
+        type: 'TextBlock',
+        text: 'Fixes',
+        weight: 'Bolder',
+        size: 'Medium',
+        wrap: true,
+        separator: true,
+        spacing: 'Medium',
+      },
+      {type: 'TextBlock', text: '- a\n\n- b', wrap: true},
+      {
+        type: 'TextBlock',
+        text: 'Minor',
+        weight: 'Bolder',
+        size: 'Default',
+        wrap: true,
+        separator: true,
+        spacing: 'Medium',
+      },
+      {type: 'TextBlock', text: 'text', wrap: true},
+    ]);
   });
 
   it('builds the payload of every type', () => {

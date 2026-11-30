@@ -15,7 +15,7 @@ messages:
     packages: [api] # optional, like in ai-release-notes
     webhook-url-env: SLACK_WEBHOOK_URL # default: RELWOLF_MESSAGE_WEBHOOK_URL
     template: |
-      **${releases}**
+      # ${releases}
 
       ${notes}
 ```
@@ -37,10 +37,13 @@ another variable to post an entry to a different webhook, e.g. to notify Slack a
 | `type`    | Target                           | Payload                                                            |
 | --------- | -------------------------------- | ------------------------------------------------------------------ |
 | `slack`   | [Slack incoming webhook][slack]  | `{"text": …}`, Markdown converted to Slack's mrkdwn                |
-| `teams`   | [Teams Workflows webhook][teams] | Adaptive Card message with one text block                          |
+| `teams`   | [Teams Workflows webhook][teams] | Adaptive Card message, one text block per heading and section      |
 | `webhook` | any HTTP endpoint accepting JSON | `{"text": …, "releases": [{tag, name, version, url, prerelease}]}` |
 
 The text is limited to 20000 characters.
+
+Teams cards have no headings, so relwolf renders every Markdown heading as its own bold block: `#` large, `##` medium
+and deeper levels in normal size.
 
 [slack]: https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/
 [teams]: https://learn.microsoft.com/en-us/connectors/teams/
@@ -65,7 +68,7 @@ already contains the AI release notes of `ai-release`, so do not combine the two
 
 The template is Markdown. Placeholders: `${releases}` (names linked to the releases, comma separated), `${tags}`,
 `${version}` (the tags if there are several), `${name}`, `${url}` (only for a single release) and `${notes}`.
-The default is `**${releases}**` followed by a blank line and `${notes}`. The release URL is only known in GitHub Actions
+The default is `# ${releases}` followed by a blank line and `${notes}`. The release URL is only known in GitHub Actions
 and GitLab CI.
 
 ## Scope
