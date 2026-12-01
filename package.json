@@ -33,7 +33,7 @@
     "prepare": "husky || true"
   },
   "dependencies": {
-    "@changesets/apply-release-plan": "8.1.1",
+    "@changesets/apply-release-plan": "8.2.0",
     "@changesets/assemble-release-plan": "7.1.0",
     "@changesets/changelog-git": "1.0.1",
     "@changesets/changelog-github": "1.0.1",
