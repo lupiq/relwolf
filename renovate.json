@@ -81,6 +81,11 @@
     {
       "matchPackageNames": ["prettier", "prettier-plugin-organize-imports"],
       "groupName": "prettier"
+    },
+    {
+      "description": "Never require dashboard approval; must stay last to override presets",
+      "matchPackageNames": ["*"],
+      "dependencyDashboardApproval": false
     }
   ]
 }
