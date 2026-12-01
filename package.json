@@ -37,7 +37,7 @@
     "@changesets/assemble-release-plan": "7.1.0",
     "@changesets/changelog-git": "1.0.1",
     "@changesets/changelog-github": "1.0.1",
-    "@changesets/config": "4.0.1",
+    "@changesets/config": "4.1.0",
     "@changesets/pre": "3.0.1",
     "@changesets/read": "1.0.1",
     "@manypkg/get-packages": "3.1.0",
