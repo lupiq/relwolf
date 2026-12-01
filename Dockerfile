@@ -24,7 +24,7 @@ RUN apt-get update \
     && git config --system --add safe.directory '*'
 
 # GitHub Copilot CLI for the default `ai-release-notes` provider (`copilot-cli`)
-RUN npm install --global @github/copilot@1.0.112 \
+RUN npm install --global @github/copilot@1.0.118 \
     && npm cache clean --force
 
 WORKDIR /opt/relwolf
