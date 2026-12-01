@@ -1,1 +1,2 @@
 .env.e2e filter=git-crypt diff=git-crypt
+relwolf-google-search-console-api-key.json filter=git-crypt diff=git-crypt
