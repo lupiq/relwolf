@@ -1,5 +1,22 @@
 # Release Notes
 
+## 🫐 [0.19.0](https://github.com/lupiq/relwolf/releases/tag/v0.19.0) - 2026-12-01
+
+- **AI-assisted setup**
+  - New **`relwolf-setup` agent skill** (GitHub Copilot, Claude Code, Codex, Cursor and other `SKILL.md`-compatible agents). Install it with `npx skills add lupiq/relwolf`.
+  - The skill analyzes the repository: platform, single project or monorepo, packages, version files, existing release tooling, tags, commit history and commit linting.
+  - It asks for a **minimal** or **full** setup, then shows a summary and only writes files after you confirm.
+  - It can create `relwolf.yaml`, the GitHub Actions workflow or GitLab CI job, and optional commit linting. It never commits, pushes or writes secrets, and it ends with a checklist of manual steps (token, repository settings).
+  - A new **Set up with AI** guide page covers this, including a no-install prompt that loads the skill from GitHub. The README and the other guides link to it.
+
+- **Teams messages**
+  - **Teams** messages now render each Markdown heading as its own bold Adaptive Card text block: `#` is large, `##` medium, deeper levels normal size. Body text between headings becomes separate blocks. Previously the whole message was one text block with headings flattened to bold.
+  - The default **message template** is now `# ${releases}` followed by `${notes}`, instead of `**${releases}**`. Slack and generic webhook messages using the default template will therefore start with a heading rather than bold text. Set `template` explicitly to keep the old look.
+
+- **AI usage tracking**
+  - Token usage is now recorded even when AI release-note generation fails, since a failed run may still have been billed.
+  - The usage comment on the release request is now also updated when the request is unchanged.
+
 ## 💡 [0.18.0](https://github.com/lupiq/relwolf/releases/tag/v0.18.0) - 2026-11-27
 
 - **New AI options `max-output-tokens` and `request-body`** (providers `openai` and `anthropic` only; `copilot-cli` rejects them with a config error)
