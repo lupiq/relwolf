@@ -403,10 +403,6 @@ packages:
     resolution: {integrity: sha512-uS45o0lR2ZcfTIIzFkYJbcYnftXgBuGMcqAf7oQhw+6MUvKh2BkP/Ohqjm01ewmxuCPAtaPjO1w8blyGqVPeEw==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/config@4.1.0':
-    resolution: {integrity: sha512-uS45o0lR2ZcfTIIzFkYJbcYnftXgBuGMcqAf7oQhw+6MUvKh2BkP/Ohqjm01ewmxuCPAtaPjO1w8blyGqVPeEw==}
-    engines: {node: ^22.11 || ^24 || >=26}
-
   '@changesets/errors@1.0.0':
     resolution: {integrity: sha512-ElN/mEzn6zmETgjwf5MclCMa9ef59sAR0lfO8VSYIsiRvbC2FbLB/92EoYw10Sl0kGixxHFiJZUSv7dA+YpR8g==}
     engines: {node: ^22.11 || ^24 || >=26}
@@ -3015,14 +3011,6 @@ snapshots:
     dependencies:
       '@changesets/get-github-info': 1.0.1
       '@changesets/types': 7.1.0
-
-  '@changesets/config@4.1.0':
-    dependencies:
-      '@changesets/get-dependents-graph': 3.0.1
-      '@changesets/should-skip-package': 1.0.1
-      '@changesets/types': 7.1.0
-      '@manypkg/get-packages': 3.1.0
-      picomatch: 4.0.7
 
   '@changesets/config@4.1.0':
     dependencies:
