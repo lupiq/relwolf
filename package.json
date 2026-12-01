@@ -47,9 +47,9 @@
   },
   "devDependencies": {
     "@changesets/types": "7.1.0",
-    "@commitlint/cli": "21.2.4",
-    "@commitlint/config-conventional": "21.2.4",
-    "@commitlint/types": "21.2.3",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@commitlint/types": "21.3.0",
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.11",
     "@typescript/native": "npm:typescript@7.0.2",
