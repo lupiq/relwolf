@@ -51,6 +51,11 @@
       "automerge": true
     },
     {
+      "description": "Group all remaining minor and patch updates into one MR; the dedicated groups below take precedence",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "minor and patch updates"
+    },
+    {
       "description": "Keep pnpm in package.json and the Dockerfile in sync",
       "matchDepNames": ["pnpm"],
       "groupName": "pnpm"
