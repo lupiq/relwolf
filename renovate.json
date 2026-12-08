@@ -5,8 +5,9 @@
   "prHourlyLimit": 0,
   "dependencyDashboardApproval": false,
   "rangeStrategy": "pin",
+  "minimumReleaseAge": "2 days",
   "semanticCommits": "enabled",
-  "semanticCommitType": "build",
+  "semanticCommitType": "chore",
   "semanticCommitScope": "deps",
   "commitMessageLowerCase": "never",
   "commitMessageAction": "Update",
@@ -86,6 +87,11 @@
     {
       "matchPackageNames": ["prettier", "prettier-plugin-organize-imports"],
       "groupName": "prettier"
+    },
+    {
+      "description": "config:recommended uses fix for production dependencies which does not meet the conventional commits specification; use build instead (dev dependencies stay chore)",
+      "matchDepTypes": ["dependencies", "require"],
+      "semanticCommitType": "build"
     },
     {
       "description": "Never require dashboard approval; must stay last to override presets",
