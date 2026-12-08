@@ -9,6 +9,8 @@ relwolf works with [Gitea](https://about.gitea.com) and [Forgejo](https://forgej
 [Codeberg](https://codeberg.org)) through their **Actions**. Both are served by the same provider; only the name
 differs (`gitea` or `forgejo`).
 
+The [`relwolf-setup` skill](/guide/ai-setup) can create the files of this guide for you.
+
 ::: warning Verified against the API, not against a runner
 The provider was developed against the OpenAPI specification and tested against real Gitea and Forgejo instances
 (Docker), but the workflow below could not be tested on an Actions runner. If something does not work, please

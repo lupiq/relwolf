@@ -10,7 +10,7 @@ with every agent that supports the `SKILL.md` standard, for example GitHub Copil
 
 The skill
 
-1. **analyzes** your repository: GitHub or GitLab, single project or monorepo, packages, version files, existing
+1. **analyzes** your repository: GitHub, GitLab, Gitea or Forgejo, single project or monorepo, packages, version files, existing
    release tooling, tags, commit history, CI and commit linting,
 2. **asks** you whether you want a **minimal** setup (strategy, packages, version files, CI job and token; everything
    else keeps the defaults) or a **full** one, and then about the features: strategy (Conventional Commits or Changesets), monorepo mode, updaters, versions,
@@ -60,8 +60,8 @@ and the files it links to in the references folder next to it, and follow it ste
 
 ::: tip Check the result
 AI agents make mistakes. Review the generated `relwolf.yaml` against the
-[configuration reference](/configuration/relwolf-yaml) and the CI job against the [GitHub](/guide/github) or
-[GitLab](/guide/gitlab) guide. The first release request shows what relwolf will do before anything is released.
+[configuration reference](/configuration/relwolf-yaml) and the CI job against the [GitHub](/guide/github),
+[GitLab](/guide/gitlab) or [Gitea and Forgejo](/guide/gitea) guide. The first release request shows what relwolf will do before anything is released.
 :::
 
 Prefer to do it by hand? Follow [Getting started](/guide/getting-started).

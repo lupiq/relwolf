@@ -15,6 +15,9 @@ Only things that are not enforced by ESLint, Prettier, commitlint or the type ch
   (`relwolf.yaml`). Every file containing an `x-relwolf-*` marker must be listed there as a `generic` updater.
 - Behaviour changes need a test in the matching file under `test/`; `pnpm typecheck`, `pnpm lint`,
   `pnpm format:check`, `pnpm test` and `pnpm build` must stay clean (`pnpm docs:build` for docs changes).
+- Every new feature (new platform, option, strategy, ...) must also update the `relwolf-setup` agent skill
+  (`skills/relwolf-setup/`) and the corresponding docs (`docs/`, `README.md`), including `docs/guide/ai-setup.md` where
+  the skill's scope changes.
 - The Dockerfile cannot be verified by the test suite; check `docker build .` after changes.
 
 ## Design decisions

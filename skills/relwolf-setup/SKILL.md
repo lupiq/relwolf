@@ -1,6 +1,6 @@
 ---
 name: relwolf-setup
-description: Set up relwolf (automated releases from Conventional Commits or Changesets, with a release merge/pull request, tags and releases) in the current repository. Analyzes whether it is a single project or a monorepo, asks for the preferred configuration, and creates relwolf.yaml, the GitHub Actions workflow or GitLab CI job and optional commit linting. Use when the user wants to add, install, configure or migrate to relwolf.
+description: Set up relwolf (automated releases from Conventional Commits or Changesets, with a release merge/pull request, tags and releases) in the current repository. Analyzes whether it is a single project or a monorepo, asks for the preferred configuration, and creates relwolf.yaml, the GitHub Actions workflow, GitLab CI job or Gitea/Forgejo Actions workflow and optional commit linting. Use when the user wants to add, install, configure or migrate to relwolf.
 ---
 
 # Set up relwolf
@@ -27,7 +27,7 @@ them when a detail is unclear instead of guessing.
 
 Follow [references/detection.md](references/detection.md). Find out:
 
-- the platform (GitHub or GitLab, from the git remote and existing CI files) and the default branch,
+- the platform (GitHub, GitLab, Gitea or Forgejo, from the git remote and existing CI files) and the default branch,
 - single project or monorepo, and the list of candidate packages with path, component name and updater type,
 - existing release tooling to replace or migrate from (release-please, semantic-release, changesets, standard-version),
 - whether the history uses Conventional Commits, whether tags exist, whether the clone is complete,
@@ -60,8 +60,9 @@ Topics (the numbers are referenced above):
 6. Release request: title, labels, draft, assignees, reviewers.
 7. AI release notes (optional): provider, model, context, language, audience, outputs.
 8. Messages (optional): Slack, Teams or generic webhook.
-9. CI: GitHub workflow or GitLab job, token type. See [references/ci-github.md](references/ci-github.md) and
-   [references/ci-gitlab.md](references/ci-gitlab.md).
+9. CI: GitHub workflow, GitLab job or Gitea/Forgejo workflow, token type. See
+   [references/ci-github.md](references/ci-github.md), [references/ci-gitlab.md](references/ci-gitlab.md) and
+   [references/ci-gitea.md](references/ci-gitea.md).
 10. Commit linting (only with Conventional Commits): see [references/commit-lint.md](references/commit-lint.md).
 
 ### 3. Prepare the changes
@@ -83,9 +84,10 @@ Write the files. Validate as described in [references/validation.md](references/
 Print a checklist of what only the user can do:
 
 - Create the token and store it as `RELWOLF_TOKEN` (GitHub: secret, or a GitHub App with the `RELWOLF_APP_CLIENT_ID`
-  variable and the `RELWOLF_APP_PRIVATE_KEY` secret; GitLab: masked CI/CD variable).
+  variable and the `RELWOLF_APP_PRIVATE_KEY` secret; GitLab: masked CI/CD variable; Gitea/Forgejo: personal access token as secret).
 - Repository settings: GitHub - allow squash merging only, auto-delete head branches. GitLab - merge method
-  _Fast-forward merge_ with _Squash_, delete source branch by default.
+  _Fast-forward merge_ with _Squash_, delete source branch by default. Gitea/Forgejo - squash merging only, delete
+  branch after merge, Actions enabled.
 - Optional secrets: `COPILOT_GITHUB_TOKEN` or `RELWOLF_AI_API_KEY` for AI release notes,
   `RELWOLF_MESSAGE_WEBHOOK_URL` (or the configured variable) for messages.
 - relwolf needs a full clone with all tags; the first release request appears after the next push to the default

@@ -29,12 +29,13 @@ Look for `commitlint.config.*`, `.commitlintrc*`, `@commitlint/*` in `package.js
 
 Prefer a CI check of the title (GitHub: a workflow on `pull_request` running `npx commitlint` on the title with
 `echo "${{ github.event.pull_request.title }}" | npx commitlint`, passing the title through `env:` rather than inline
-interpolation; GitLab: a job on merge request pipelines using `$CI_MERGE_REQUEST_TITLE`). Or use `pre-commit` with the
+interpolation; GitLab: a job on merge request pipelines using `$CI_MERGE_REQUEST_TITLE`; Gitea/Forgejo: a workflow on
+`pull_request` like on GitHub). Or use `pre-commit` with the
 `commitlint` hook if the repository already uses it.
 
 ## Important
 
 - The release request title and `release-commit-message` of relwolf default to `chore(release): Create release ${tags}`,
   which passes `config-conventional`; if the user sets a custom subject case rule, adjust these templates accordingly.
-- Squash merging uses the request title as commit message: enable "default to pull request title" (GitHub) or the squash
+- Squash merging uses the request title as commit message: enable "default to pull request title" (GitHub, Gitea/Forgejo where available) or the squash
   commit template (GitLab) so the lint applies to the final commit.

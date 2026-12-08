@@ -84,3 +84,5 @@ packages:
         path: skills/relwolf-setup/references/ci-github.md
       - type: generic
         path: skills/relwolf-setup/references/ci-gitlab.md
+      - type: generic
+        path: skills/relwolf-setup/references/ci-gitea.md

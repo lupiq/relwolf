@@ -5,7 +5,9 @@ Use read-only commands and file reads only.
 ## Platform and branch
 
 - `git remote get-url origin`: `github.com` or a GitHub Enterprise host means GitHub; `gitlab.com` or a self-managed
-  GitLab host means GitLab. If unclear, check for `.github/` vs. `.gitlab-ci.yml`, and ask.
+  GitLab host means GitLab; `codeberg.org` or a self-hosted host with `.gitea/` or `.forgejo/` workflows means Forgejo
+  or Gitea. If unclear, check for `.github/` vs. `.gitlab-ci.yml` vs. `.gitea/`/`.forgejo/`, and ask (also whether
+  Gitea or Forgejo).
 - Default branch: `git symbolic-ref --short refs/remotes/origin/HEAD`, else `main`/`master`. Set `branch` in
   `relwolf.yaml` only if it is not the CI default branch.
 
@@ -22,16 +24,16 @@ Use read-only commands and file reads only.
 
 ## Existing tooling
 
-| Found                                                         | Action                                                                                     |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `release-please-config.json`, `.release-please-manifest.json` | Map packages and components to `packages`; ask whether to remove it and its workflow       |
-| `.releaserc*`, `semantic-release` in `package.json`           | Ask whether to remove it; mention that relwolf opens a release request first               |
-| `.changeset/config.json`                                      | Recommend `strategy: changesets`                                                           |
-| `standard-version`, existing `CHANGELOG.md`                   | The changelog is kept; for a one-time rewrite see https://relwolf.lupiq.io/guide/migrating |
-| `cliff.toml`                                                  | Use it as `cliff-config`                                                                   |
-| `commitlint.config.*`, `.commitlintrc*`, `.husky/`, lefthook  | Existing commit linting, do not duplicate it                                               |
-| `.github/workflows/*`, `.gitlab-ci.yml`                       | Where to merge the relwolf job; reuse stage names, runners and the checkout action version |
-| Formatter (`prettier`, `spotless`, ...)                       | Candidate for `pre-commit-script`, so the generated changelog passes the formatting check  |
+| Found                                                                                 | Action                                                                                     |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `release-please-config.json`, `.release-please-manifest.json`                         | Map packages and components to `packages`; ask whether to remove it and its workflow       |
+| `.releaserc*`, `semantic-release` in `package.json`                                   | Ask whether to remove it; mention that relwolf opens a release request first               |
+| `.changeset/config.json`                                                              | Recommend `strategy: changesets`                                                           |
+| `standard-version`, existing `CHANGELOG.md`                                           | The changelog is kept; for a one-time rewrite see https://relwolf.lupiq.io/guide/migrating |
+| `cliff.toml`                                                                          | Use it as `cliff-config`                                                                   |
+| `commitlint.config.*`, `.commitlintrc*`, `.husky/`, lefthook                          | Existing commit linting, do not duplicate it                                               |
+| `.github/workflows/*`, `.gitlab-ci.yml`, `.gitea/workflows/*`, `.forgejo/workflows/*` | Where to merge the relwolf job; reuse stage names, runners and the checkout action version |
+| Formatter (`prettier`, `spotless`, ...)                                               | Candidate for `pre-commit-script`, so the generated changelog passes the formatting check  |
 
 ## Single vs. monorepo
 
