@@ -2,6 +2,39 @@
 
 <!-- git-cliff: end of header -->
 
+## 🍇 [0.20.0](https://github.com/lupiq/relwolf/releases/tag/v0.20.0) - 2026-12-08
+
+[See changes](https://github.com/lupiq/relwolf/compare/v0.19.0...v0.20.0)
+
+### 🚀 Features
+
+- **providers**: Support Gitea and Forgejo ([47c55a8](https://github.com/lupiq/relwolf/commit/47c55a85cbda6eea84df59ce21bd4ca8652f993d))
+
+### 🐛 Bug Fixes
+
+- **deps**
+  - Update dependency @changesets/pre to v3.0.1 (#46) ([7910a2a](https://github.com/lupiq/relwolf/commit/7910a2a7726708af29fa63041e7b2a394e903188))
+  - Update dependency @changesets/changelog-git to v1.0.1 (#45) ([9ddc9c2](https://github.com/lupiq/relwolf/commit/9ddc9c28d7462a9238e5c179e75c6d8b3eed244c))
+  - Update dependency @changesets/assemble-release-plan to v7.1.0 (#57) ([ad872b0](https://github.com/lupiq/relwolf/commit/ad872b01acb41f85e860025cb4f527dbb9ebb16f))
+  - Update dependency @changesets/read to v1.1.0 (#59) ([1e62386](https://github.com/lupiq/relwolf/commit/1e6238690bd537d550801a9b8f0828e993bcb2d9))
+  - Update dependency @changesets/config to v4.1.0 (#58) ([82699e0](https://github.com/lupiq/relwolf/commit/82699e01c4289acaa9179ea85ccd6185e72c4828))
+  - Update dependency @changesets/apply-release-plan to v8.2.0 (#56) ([ea81ed3](https://github.com/lupiq/relwolf/commit/ea81ed3e329416dcd95721f94362b6f413d5c88a))
+  - Update dependency @changesets/changelog-github to v2 (#60) ([a9c6f4d](https://github.com/lupiq/relwolf/commit/a9c6f4dee028ba90f49b1c3c02b50586e4d2743a))
+
+### 📦 Build
+
+- **deps**
+  - Repair duplicate keys in pnpm lockfile ([896c9ee](https://github.com/lupiq/relwolf/commit/896c9eebf942d47bac6004064ca91ecce919ccea))
+  - Lock file maintenance (#61) ([8d9ed3d](https://github.com/lupiq/relwolf/commit/8d9ed3d90405949d0b94184f156ffef0f6aa7473))
+  - Repair duplicate keys in pnpm lockfile ([b633709](https://github.com/lupiq/relwolf/commit/b633709fcc9efdb9e10b855e904cd1514661dc5a))
+  - Update minor and patch updates (#71) ([bf84140](https://github.com/lupiq/relwolf/commit/bf841406c8d8fe266d53f90c5b107425dbfc65a4))
+- **renovate**
+  - Open update PRs without dashboard approval ([614c285](https://github.com/lupiq/relwolf/commit/614c28534faac95229ab3cda79716437c6df9e66))
+  - Group minor and patch updates into one MR ([8b5158f](https://github.com/lupiq/relwolf/commit/8b5158f2ceb18583070b59acce0a8a76bf25fac7))
+  - Use `build` for prod dependencies and wait 2 days after release before opening PR ([6f9c7f5](https://github.com/lupiq/relwolf/commit/6f9c7f5e31f35801be4547f32c99683d40cd189f))
+
+---
+
 ## 🫐 [0.19.0](https://github.com/lupiq/relwolf/releases/tag/v0.19.0) - 2026-12-01
 
 [See changes](https://github.com/lupiq/relwolf/compare/v0.18.0...v0.19.0)

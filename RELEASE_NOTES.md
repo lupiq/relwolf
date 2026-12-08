@@ -1,5 +1,23 @@
 # Release Notes
 
+## 🍇 [0.20.0](https://github.com/lupiq/relwolf/releases/tag/v0.20.0) - 2026-12-08
+
+- **Gitea and Forgejo support**: relwolf now runs on **Gitea** and **Forgejo** (including Codeberg) through their Actions, alongside GitLab and GitHub. Both share one provider. The release request is a pull request, and tags, releases and labels (`relwolf: pending` / `relwolf: tagged`) work as on the other platforms.
+  - **Setup**: run the Docker image `ghcr.io/lupiq/relwolf` as the `container:` of an Actions job, with a full checkout (`fetch-depth: 0`). The token is a personal access token with `write:repository` and `write:issue`, passed as `RELWOLF_TOKEN`. Squash merging is required. A new guide covers this.
+  - **Versions**: Gitea 1.22 and newer, Forgejo 11 and newer. The docs note the provider was tested against real instances, but not on an Actions runner.
+  - **Differences**: there are no draft pull requests, so a draft release request gets a `WIP:` title prefix. Older servers can't overwrite the release branch. relwolf then deletes and recreates it and reopens the release PR automatically.
+
+- **Provider detection**: `RELWOLF_PROVIDER` now accepts `gitea` and `forgejo` in addition to `gitlab` and `github`.
+  - Auto-detection checks `GITLAB_CI`, then `FORGEJO_ACTIONS`, `GITEA_ACTIONS` and `GITHUB_ACTIONS`. The Gitea and Forgejo markers come first because those runners also set the `GITHUB_*` variables.
+  - The API URL and repository are read from `GITHUB_API_URL` and `GITHUB_REPOSITORY`, with `GITEA_*` and `FORGEJO_*` variants also read.
+  - Outside Actions you must set the API URL yourself, for example `https://git.example.com/api/v1`.
+
+- **git-cliff integration**: on Gitea and Forgejo, `RELWOLF_TOKEN` is passed to git-cliff as **`GITEA_TOKEN`**, so `remote` context in `cliff.toml` works. The API URL is passed as `GITEA_API_URL` with the `/api/v1` suffix stripped. Variables you set yourself take precedence.
+
+- **Token handling**: **`GITEA_TOKEN`** is now also removed from the environment of the `pre-commit-script`, and from the environment of the AI release notes provider process. Set `pre-commit-script-tokens: true` to pass it to the script.
+
+- **Docs**: the README and docs now cover the new platforms. The platform comparison page is retitled "GitHub vs. GitLab vs. Gitea and Forgejo".
+
 ## 🫐 [0.19.0](https://github.com/lupiq/relwolf/releases/tag/v0.19.0) - 2026-12-01
 
 - **AI-assisted setup**
