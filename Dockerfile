@@ -3,7 +3,7 @@ FROM node:26.14.0-slim AS base
 ENV npm_config_fetch_retries=6 \
     npm_config_fetch_retry_mintimeout=5000 \
     npm_config_fetch_retry_maxtimeout=60000
-RUN npm install --global pnpm@12.25.1
+RUN npm install --global pnpm@12.26.0
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
