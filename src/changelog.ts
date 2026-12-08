@@ -68,7 +68,7 @@ function baseArgs(options: CliffInvocation): Array<string> {
 }
 
 /**
- * Environment for git-cliff: lets its GitLab/GitHub integration (`remote` context) reuse RELWOLF_TOKEN.
+ * Environment for git-cliff: lets its GitLab/GitHub/Gitea integration (`remote` context) reuse RELWOLF_TOKEN.
  * Variables set by the user take precedence.
  */
 export function cliffEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
@@ -78,12 +78,28 @@ export function cliffEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
     return env;
   }
 
-  if (detectProvider(env) === 'gitlab') {
+  const provider = detectProvider(env);
+
+  if (provider === 'gitlab') {
     return {
       ...env,
       GITLAB_TOKEN: env.GITLAB_TOKEN ?? token,
       ...(env.CI_API_V4_URL && !env.GITLAB_API_URL
         ? {GITLAB_API_URL: env.CI_API_V4_URL}
+        : {}),
+    };
+  }
+
+  if (provider === 'gitea' || provider === 'forgejo') {
+    const apiUrl =
+      env.FORGEJO_API_URL ?? env.GITEA_API_URL ?? env.GITHUB_API_URL;
+
+    return {
+      ...env,
+      GITEA_TOKEN: env.GITEA_TOKEN ?? token,
+      // git-cliff appends /api/v1 itself.
+      ...(apiUrl && !env.GITEA_API_URL
+        ? {GITEA_API_URL: apiUrl.replace(/\/api\/v1\/?$/, '')}
         : {}),
     };
   }

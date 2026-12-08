@@ -39,7 +39,7 @@
     },
     "pre-commit-script-tokens": {
       "default": false,
-      "description": "Pass RELWOLF_TOKEN, GITHUB_TOKEN and GITLAB_TOKEN to the pre-commit-script; they are removed from its environment by default.",
+      "description": "Pass RELWOLF_TOKEN, GITHUB_TOKEN, GITLAB_TOKEN and GITEA_TOKEN to the pre-commit-script; they are removed from its environment by default.",
       "type": "boolean"
     },
     "pull-request-title": {

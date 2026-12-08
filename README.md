@@ -21,7 +21,7 @@ Automate your releases with Conventional Commits. Review every change before it 
   <img src="docs/public/demo.gif" alt="The release pull request of relwolf v0.14.0, its changed files and the resulting GitHub release" width="720" />
 </p>
 
-relwolf is a release bot for **GitLab** and **GitHub**. It runs as a single CI job, works out the next
+relwolf is a release bot for **GitLab**, **GitHub**, **Gitea** and **Forgejo**. It runs as a single CI job, works out the next
 [SemVer](https://semver.org/) version from your [Conventional Commits](https://www.conventionalcommits.org/) and opens a
 release merge request with the changelog and the updated version files. When you merge it, relwolf tags the commit and
 publishes the release.
@@ -32,7 +32,7 @@ publishes the release.
 
 - **Review before release.** Nothing is published until a human merges the release request. You can edit the release
   title and text in its description first.
-- **GitLab and GitHub.** The same workflow on gitlab.com, self-managed GitLab, github.com and GitHub Enterprise.
+- **GitLab, GitHub, Gitea and Forgejo.** The same workflow on gitlab.com, self-managed GitLab, github.com, GitHub Enterprise, Gitea, Forgejo and Codeberg.
 - **One CI job.** No daemon, no webhooks, no database. The release request itself stores the state.
 - **Your changelog, your format.** Changelogs are rendered by [git-cliff](https://git-cliff.org), so a `cliff.toml`
   controls grouping, templates and links.
@@ -46,7 +46,7 @@ publishes the release.
 
 relwolf fits you if:
 
-- you host on **GitLab** (gitlab.com or self-managed) and want release automation that works the same as on GitHub,
+- you host on **GitLab**, **Gitea** or **Forgejo** (self-managed or Codeberg) and want release automation that works the same as on GitHub,
 - you want a **human to approve every release** by merging a release request,
 - you want **control over the changelog** through git-cliff templates,
 - you release a **monorepo** or keep versions in several files and ecosystems,
@@ -121,6 +121,34 @@ relwolf:
 
 More details: [GitLab guide](https://relwolf.lupiq.io/guide/gitlab).
 
+### Gitea and Forgejo Actions
+
+Set squash merging, create a personal access token with `write:repository` and `write:issue` and store it as the secret
+`RELWOLF_TOKEN`. Then add a workflow (`.gitea/workflows/release.yml` or `.forgejo/workflows/release.yml`):
+
+```yaml
+name: Release
+on:
+  push:
+    branches: [main]
+concurrency:
+  group: release
+jobs:
+  relwolf:
+    runs-on: docker # a label of your runner
+    container:
+      image: ghcr.io/lupiq/relwolf:0 # x-relwolf-major
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # relwolf needs the full history and all tags
+      - run: relwolf
+        env:
+          RELWOLF_TOKEN: ${{ secrets.RELWOLF_TOKEN }}
+```
+
+More details: [Gitea and Forgejo guide](https://relwolf.lupiq.io/guide/gitea).
+
 ## How it works
 
 <p align="center">
@@ -145,7 +173,7 @@ fix: Fix typo            → release request updated (still v0.1.0, changelog ha
 fix: Fix crash on start  → release request "Create release v0.1.1" opened
 ```
 
-Git is used read-only; every write (release commit, request, labels, tags, releases) goes through the GitLab or GitHub
+Git is used read-only; every write (release commit, request, labels, tags, releases) goes through the GitLab, GitHub, Gitea or Forgejo
 API. Every step is idempotent, so a failed job can simply be re-run. See
 [How it works](https://relwolf.lupiq.io/guide/how-it-works).
 
@@ -242,11 +270,11 @@ Tag format, release names, labels, branch prefix, draft requests, assignees, rev
 
 relwolf follows the workflow of Google's [release-please](https://github.com/googleapis/release-please): a release
 request collects the changes, merging it creates the tag and release. release-please is excellent, but it exists for
-GitHub only. relwolf brings the same review-first workflow to **GitLab** and runs equally on GitHub.
+GitHub only. relwolf brings the same review-first workflow to **GitLab, Gitea and Forgejo** and runs equally on GitHub.
 
 |                   | relwolf                                                                                                                                                                                  | release-please                                                                                                                       |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Platforms         | GitLab (gitlab.com and self-managed) and GitHub (github.com and Enterprise)                                                                                                              | GitHub only                                                                                                                          |
+| Platforms         | GitLab (gitlab.com and self-managed), GitHub (github.com and Enterprise), Gitea and Forgejo                                                                                              | GitHub only                                                                                                                          |
 | Changelog         | Rendered by git-cliff. A `cliff.toml` controls grouping, templates, links and any other part of the format; `rewrite-changelog` regenerates the files after a config change              | Sections per commit type (`changelog-sections`) and the notes type `default` or `github`; custom templates only through the code API |
 | Revert commits    | `Revert "feat: Add search"` cancels the original commit and both stay out of the changelog                                                                                               | Listed in a `Reverts` section                                                                                                        |
 | Forcing a version | `RELWOLF_RELEASE_AS` at runtime (pipeline variable or action input), stored in the release request, per component                                                                        | `Release-As:` commit footer or `release-as` in the config file                                                                       |
@@ -267,7 +295,7 @@ for generating per-module changelogs with git-cliff, adding component tags and `
 
 ## Good to know
 
-- Supported platforms are GitLab and GitHub. Other platforms need a new implementation of the `Provider` interface.
+- Supported platforms are GitLab, GitHub, Gitea and Forgejo. Other platforms need a new implementation of the `Provider` interface.
 - relwolf is distributed as a Docker image (`ghcr.io/lupiq/relwolf`, linux/amd64 and linux/arm64) and as a GitHub Action
   (Linux runners only). It is not published to npm.
 - It needs a full clone; shallow clones abort with an error. Without the Docker image, Node.js 26 or newer is required.

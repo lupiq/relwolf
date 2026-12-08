@@ -1,6 +1,6 @@
 ---
 title: Docker image
-description: The public relwolf Docker image on ghcr.io - tags, platforms and usage as image of a GitLab CI job.
+description: The public relwolf Docker image on ghcr.io - tags, platforms and usage as image of a GitLab CI job or as container of a Gitea or Forgejo Actions job.
 ---
 
 # Docker image
@@ -20,7 +20,8 @@ contains Node.js 26, git, the [GitHub Copilot CLI](/configuration/ai-release-not
 image: ghcr.io/lupiq/relwolf:0 # x-relwolf-major
 ```
 
-The image has **no `ENTRYPOINT`** (GitLab overrides it), and `relwolf` is on the `PATH`.
+The image has **no `ENTRYPOINT`** (GitLab overrides it), and `relwolf` is on the `PATH`. On Gitea and Forgejo use it as
+`container: image:` of an Actions job, see [Gitea and Forgejo](/guide/gitea).
 
 ::: info
 relwolf detects the provider and branch from CI environment variables, so it is meant to run inside CI jobs.

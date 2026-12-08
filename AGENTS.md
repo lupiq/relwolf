@@ -28,6 +28,11 @@ Only things that are not enforced by ESLint, Prettier, commitlint or the type ch
   (`checkStrategy`), package discovery at the start of `run()`, and `prepareChangesets` vs. `prepareConventional` in
   `src/release.ts`. All changesets code lives in `src/changesets.ts`, all changesets docs in
   `docs/configuration/changesets.md`. Changesets reads versions from `package.json`; tags are only an output.
+- Gitea and Forgejo share one provider (`src/providers/gitea.ts`); their Actions also set the `GITHUB_*` variables, so
+  `detectProvider` checks `FORGEJO_ACTIONS`/`GITEA_ACTIONS` before `GITHUB_ACTIONS`. The API has no git-data endpoints,
+  so `commitFiles` uses the "change files" endpoint with a throwaway base branch and `force_push` (Gitea) /
+  `force_overwrite_new_branch` (Forgejo). Never delete a release branch with an open pull request: it closes it. Older
+  versions without that option fall back to delete, recreate and reopen. Labels are addressed by id.
 - Requires a full clone; shallow clones abort with an error.
 - The release MR body is the state store (notes, base sha, release-as, editable title/text between hidden
   `relwolf:*` markers). Identical title and body means "up to date".
@@ -51,8 +56,10 @@ Only things that are not enforced by ESLint, Prettier, commitlint or the type ch
 - `pnpm test:e2e` runs the same scenarios (`e2e/scenarios.ts`) against a sandbox project on gitlab.com
   (`GITLAB_E2E_TOKEN`, `GITLAB_E2E_PROJECT_ID`) and a sandbox repository on github.com (`GH_E2E_TOKEN`,
   `GH_E2E_REPOSITORY` as `owner/name`; Actions secrets cannot start with `GITHUB_`); see `e2e/`. Pass a test file to
-  run one provider only. The AI release notes scenarios call the real Copilot CLI and are skipped without
-  `COPILOT_GITHUB_TOKEN`. It is not part of `pnpm test`.
+  run one provider only. `e2e/gitea.e2e.test.ts` runs against any Gitea or Forgejo repository
+  (`GITEA_E2E_TOKEN`, `GITEA_E2E_API_URL`, `GITEA_E2E_REPOSITORY`, `GITEA_E2E_FLAVOR`); `e2e/gitea-local.sh` starts a
+  throwaway instance in Docker, and CI runs it against several versions. The AI release notes scenarios call the real
+  Copilot CLI and are skipped without `COPILOT_GITHUB_TOKEN`. It is not part of `pnpm test`.
 - Renovate (`renovate.json`) uses `build(deps)` commits for everything; related packages are grouped.
 
 ## Manual setup that cannot be committed

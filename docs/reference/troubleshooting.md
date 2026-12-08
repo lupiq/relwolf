@@ -12,7 +12,8 @@ Failed API calls print a `Hint:` with the likely cause:
 - **401**: the token is invalid, expired or revoked, or belongs to another instance.
 - **403**: the token lacks permissions. GitLab needs the `api` scope and the role Developer or higher; check protected
   branches (`relwolf/*`) and protected tags. GitHub needs _contents_ and _pull requests_ write access, see
-  [GitHub](/guide/github#_1-create-a-token); branch protection and rulesets can block the request, too.
+  [GitHub](/guide/github#_1-create-a-token); branch protection and rulesets can block the request, too. Gitea and Forgejo need a token with `write:repository` and
+  `write:issue`, see [Gitea and Forgejo](/guide/gitea#_1-create-a-token).
 - **404**: the project or repository was not found, or the token cannot access it (both platforms answer 404 then).
   Check `CI_PROJECT_ID` / `GITHUB_REPOSITORY`.
 
@@ -20,7 +21,7 @@ A message such as `could not reach https://…` means a network problem or a wro
 
 ## Shallow clone error
 
-relwolf needs the full history and all tags. Set `GIT_DEPTH: 0` (GitLab) or `fetch-depth: 0` (GitHub checkout).
+relwolf needs the full history and all tags. Set `GIT_DEPTH: 0` (GitLab) or `fetch-depth: 0` (GitHub, Gitea and Forgejo checkout).
 
 ## Nothing happens
 

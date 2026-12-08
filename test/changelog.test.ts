@@ -78,6 +78,22 @@ describe('cliffEnv', () => {
     expect(env.GITLAB_TOKEN).toBeUndefined();
   });
 
+  it.each(['FORGEJO_ACTIONS', 'GITEA_ACTIONS'])(
+    'passes RELWOLF_TOKEN as GITEA_TOKEN and the server URL with %s',
+    marker => {
+      const env = cliffEnv({
+        [marker]: 'true',
+        GITHUB_ACTIONS: 'true',
+        RELWOLF_TOKEN: 'rw',
+        GITHUB_API_URL: 'https://git.example.com/api/v1',
+      });
+
+      expect(env.GITEA_TOKEN).toBe('rw');
+      expect(env.GITEA_API_URL).toBe('https://git.example.com');
+      expect(env.GITHUB_TOKEN).toBeUndefined();
+    },
+  );
+
   it('keeps variables set by the user', () => {
     const gitlab = cliffEnv({
       GITLAB_CI: 'true',

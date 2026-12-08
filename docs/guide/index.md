@@ -1,6 +1,6 @@
 ---
 title: relwolf guide
-description: Guides for setting up relwolf on GitLab CI or GitHub Actions, understanding how it works, version rules, pre-releases and migrating existing changelogs.
+description: Guides for setting up relwolf on GitLab CI, GitHub Actions, Gitea Actions or Forgejo Actions, understanding how it works, version rules, pre-releases and migrating existing changelogs.
 ---
 
 # Guide
@@ -13,6 +13,7 @@ Everything you need to automate releases with relwolf.
 - [Set up with AI](/guide/ai-setup): let your AI agent analyze the repository and configure relwolf
 - [GitLab](/guide/gitlab): set up the CI job
 - [GitHub](/guide/github): set up the GitHub Action
+- [Gitea and Forgejo](/guide/gitea): set up the Actions workflow
 
 ## Understand
 

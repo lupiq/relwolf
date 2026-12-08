@@ -15,7 +15,7 @@ branch: main # branch to release from; defaults to the CI default branch, then "
 cliff-config: cliff.toml # git-cliff config; defaults to git-cliff's own discovery/default
 rewrite-changelog: false # true: regenerate whole changelogs when the git-cliff config changed since the last release
 pre-commit-script: scripts/format.sh # optional, runs before the release commit, may change any file
-pre-commit-script-tokens: false # true: pass RELWOLF_TOKEN, GITHUB_TOKEN and GITLAB_TOKEN to the pre-commit-script
+pre-commit-script-tokens: false # true: pass RELWOLF_TOKEN, GITHUB_TOKEN, GITLAB_TOKEN and GITEA_TOKEN to the pre-commit-script
 pull-request-title: 'chore(release): Create release ${tags}' # optional, title of the release MR/PR
 prerelease: beta # optional, default for all packages
 bump-minor-pre-major: true # optional, default for all packages
@@ -78,7 +78,7 @@ pnpm run format
 
 - The script is executed directly: it needs a shebang line and the executable bit (`chmod +x`).
 - Install what the script needs (dependencies, tools) in your pipeline before relwolf runs; relwolf does not.
-- The script gets the environment of the job without `RELWOLF_TOKEN`, `GITHUB_TOKEN` and `GITLAB_TOKEN`, so tools it
+- The script gets the environment of the job without `RELWOLF_TOKEN`, `GITHUB_TOKEN`, `GITLAB_TOKEN` and `GITEA_TOKEN`, so tools it
   runs cannot use or leak the release token. Set `pre-commit-script-tokens: true` if the script needs them. Variables
   of the CI platform (e.g. `CI_JOB_TOKEN`) are kept.
 - Run relwolf on a clean checkout. It aborts if a release file has uncommitted changes. Other uncommitted changes are

@@ -73,6 +73,8 @@ packages:
       - type: generic
         path: docs/guide/github.md
       - type: generic
+        path: docs/guide/gitea.md
+      - type: generic
         path: docs/guide/release-as.md
       - type: generic
         path: docs/reference/github-vs-gitlab.md

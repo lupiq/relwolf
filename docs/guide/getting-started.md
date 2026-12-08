@@ -16,7 +16,7 @@ relwolf follows the workflow of Google's [release-please](https://github.com/goo
    a **release** whose description is the changelog entry.
 
 relwolf runs once per job (no daemon, no webhooks) and is shipped as a Docker image, so it can be used directly as the
-`image:` of a GitLab CI job or through the GitHub Action.
+`image:` of a GitLab CI job, as the container of a Gitea or Forgejo Actions job, or through the GitHub Action.
 
 Prefer to describe changes in changeset files instead of commit messages? With
 [`strategy: changesets`](/configuration/changesets), [Changesets](https://changesets.dev) decides versions and
@@ -29,13 +29,13 @@ preferences and creates `relwolf.yaml` and the CI job for you.
 
 ## Choose your platform
 
-|             | GitLab                             | GitHub                        |
-| ----------- | ---------------------------------- | ----------------------------- |
-| How to run  | Docker image as the image of a job | `lupiq/relwolf` GitHub Action |
-| Release     | Merge request                      | Pull request                  |
-| Setup guide | [GitLab guide](/guide/gitlab)      | [GitHub guide](/guide/github) |
+|             | GitLab                             | GitHub                        | Gitea and Forgejo                               |
+| ----------- | ---------------------------------- | ----------------------------- | ----------------------------------------------- |
+| How to run  | Docker image as the image of a job | `lupiq/relwolf` GitHub Action | Docker image as the container of an Actions job |
+| Release     | Merge request                      | Pull request                  | Pull request                                    |
+| Setup guide | [GitLab guide](/guide/gitlab)      | [GitHub guide](/guide/github) | [Gitea and Forgejo guide](/guide/gitea)         |
 
-See [GitHub vs. GitLab](/reference/github-vs-gitlab) for all differences. Coming from release-please? See
+See [GitHub vs. GitLab vs. Gitea and Forgejo](/reference/github-vs-gitlab) for all differences. Coming from release-please? See
 [relwolf vs. release-please](/guide/comparison).
 
 ## Requirements

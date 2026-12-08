@@ -1,4 +1,5 @@
 import {describe, expect, it, vi} from 'vitest';
+import {GiteaProvider} from '../src/providers/gitea.js';
 import {GitHubProvider} from '../src/providers/github.js';
 import {GitLabProvider} from '../src/providers/gitlab.js';
 import {createProviderFromEnv} from '../src/providers/index.js';
@@ -912,6 +913,384 @@ describe('GitHubProvider', () => {
   });
 });
 
+const giteaPull = (overrides: object = {}) => ({
+  number: 4,
+  title: 't',
+  body: 'b',
+  html_url: 'https://git/pulls/4',
+  state: 'open',
+  merged: false,
+  merged_at: null,
+  merge_commit_sha: null,
+  labels: [{id: 11, name: 'relwolf: pending'}],
+  head: {ref: 'relwolf/main', repo: {id: 1}},
+  base: {ref: 'main', repo: {id: 1}},
+  ...overrides,
+});
+
+describe('GiteaProvider', () => {
+  const make = (handler: Parameters<typeof mockFetch>[0]) => {
+    const mock = mockFetch(handler);
+    const provider = new GiteaProvider({
+      apiUrl: 'https://git.example.com/api/v1',
+      repository: 'lupiq/relwolf',
+      token: 'secret',
+      fetch: mock.fetch,
+    });
+
+    return {provider, calls: mock.calls};
+  };
+  const labels = {json: [{id: 11, name: 'relwolf: pending'}]};
+
+  it('rejects malformed repositories', () => {
+    expect(
+      () => new GiteaProvider({apiUrl: 'x', repository: 'nope', token: 't'}),
+    ).toThrow(/owner\/name/);
+  });
+
+  it('finds the open pull request of the release branch of this repository', async () => {
+    const {provider, calls} = make(() => ({
+      json: [
+        giteaPull({number: 1, head: {ref: 'relwolf/main', repo: {id: 2}}}),
+        giteaPull({number: 2, head: {ref: 'other', repo: {id: 1}}}),
+        giteaPull({number: 3}),
+      ],
+    }));
+    const found = await provider.findOpenReleaseRequest({
+      sourceBranch: 'relwolf/main',
+      targetBranch: 'main',
+    });
+
+    expect(found).toMatchObject({
+      id: 3,
+      state: 'open',
+      labels: ['relwolf: pending'],
+      fork: false,
+    });
+    expect(calls[0]!.headers.Authorization).toBe('token secret');
+  });
+
+  it('marks drafts with a WIP prefix that is not part of the title', async () => {
+    const {provider, calls} = make(call =>
+      call.method === 'POST' && call.url.pathname.endsWith('/pulls')
+        ? {status: 201, json: giteaPull({title: 'WIP: T'})}
+        : labels,
+    );
+    const created = await provider.createReleaseRequest({
+      sourceBranch: 's',
+      targetBranch: 'main',
+      title: 'T',
+      body: 'B',
+      labels: ['relwolf: pending'],
+      draft: true,
+      assignees: ['alice'],
+      reviewers: ['bob'],
+    });
+    const create = calls.find(
+      call => call.method === 'POST' && call.url.pathname.endsWith('/pulls'),
+    )!;
+
+    expect(created).toMatchObject({title: 'T', draft: true});
+    expect(create.body).toMatchObject({
+      title: 'WIP: T',
+      labels: [11],
+      assignees: ['alice'],
+    });
+    expect(calls.at(-1)!.url.pathname).toBe(
+      '/api/v1/repos/lupiq/relwolf/pulls/4/requested_reviewers',
+    );
+    expect(calls.at(-1)!.body).toEqual({reviewers: ['bob']});
+  });
+
+  it('keeps the draft state when updating', async () => {
+    const {provider, calls} = make(() => ({json: {}}));
+
+    await provider.updateReleaseRequest(4, {
+      title: 'T',
+      body: 'B',
+      draft: true,
+    });
+    await provider.updateReleaseRequest(4, {title: 'T', body: 'B'});
+
+    expect(calls.map(call => call.body.title)).toEqual(['WIP: T', 'T']);
+  });
+
+  it('reports merged pull requests with their merge commit', async () => {
+    const {provider} = make(() => ({
+      json: [
+        giteaPull({
+          number: 2,
+          state: 'closed',
+          merged: true,
+          merged_at: '2026-01-02T00:00:00Z',
+          merge_commit_sha: 'sha2',
+        }),
+        giteaPull({
+          number: 1,
+          state: 'closed',
+          merged: true,
+          merged_at: '2026-01-01T00:00:00Z',
+          merge_commit_sha: 'sha1',
+        }),
+        giteaPull({number: 5, state: 'closed'}),
+        giteaPull({number: 6, state: 'closed', merged: true, labels: null}),
+      ],
+    }));
+    const merged = await provider.listMergedReleaseRequests({
+      targetBranch: 'main',
+      label: 'relwolf: pending',
+    });
+
+    expect(merged.map(request => [request.id, request.mergeSha])).toEqual([
+      [1, 'sha1'],
+      [2, 'sha2'],
+    ]);
+    expect(merged[0]!.state).toBe('merged');
+  });
+
+  it('creates missing labels with a leading # in the colour', async () => {
+    const {provider, calls} = make(call =>
+      call.method === 'GET' ? {json: []} : {status: 201, json: {}},
+    );
+
+    await provider.ensureLabel({
+      name: 'relwolf: pending',
+      color: 'ededed',
+      description: 'd',
+    });
+
+    expect(calls[1]!.body).toMatchObject({color: '#ededed'});
+  });
+
+  it('adds and removes labels by id', async () => {
+    const {provider, calls} = make(() => labels);
+
+    await provider.setLabels(4, {
+      add: ['relwolf: pending'],
+      remove: ['relwolf: pending'],
+    });
+
+    expect(calls.map(call => [call.method, call.url.pathname])).toEqual([
+      ['GET', '/api/v1/repos/lupiq/relwolf/labels'],
+      ['POST', '/api/v1/repos/lupiq/relwolf/issues/4/labels'],
+      ['DELETE', '/api/v1/repos/lupiq/relwolf/issues/4/labels/11'],
+    ]);
+    expect(calls[1]!.body).toEqual({labels: [11]});
+  });
+
+  it('fails for labels that do not exist', async () => {
+    const {provider} = make(() => ({json: []}));
+
+    await expect(
+      provider.setLabels(4, {add: ['nope'], remove: []}),
+    ).rejects.toThrow(/label "nope" does not exist/);
+  });
+
+  describe('commitFiles', () => {
+    const files = [
+      {path: 'a.txt', content: 'new', exists: false},
+      {path: 'b.txt', content: 'changed', exists: true},
+      {path: 'c.txt', content: '', exists: true, deleted: true},
+    ];
+    const commit = (handler: Parameters<typeof mockFetch>[0]) => {
+      const {provider, calls} = make(call =>
+        call.method === 'GET' && call.url.pathname.includes('/contents/')
+          ? {json: {sha: `blob-${call.url.pathname.split('/').pop()}`}}
+          : handler(call),
+      );
+
+      return {
+        calls,
+        done: provider.commitFiles({
+          branch: 'relwolf/main',
+          baseSha: 'abcdef1234567890',
+          message: 'chore: Release',
+          files,
+        }),
+      };
+    };
+
+    it('force-pushes the commit on top of a throwaway branch at the base commit', async () => {
+      const {calls, done} = commit(() => ({json: {}}));
+
+      await done;
+
+      const create = calls.find(call =>
+        call.url.pathname.endsWith('/branches'),
+      )!;
+      const change = calls.find(call =>
+        call.url.pathname.endsWith('/contents'),
+      )!;
+
+      expect(create.body.old_ref_name).toBe('abcdef1234567890');
+      expect(change.body).toMatchObject({
+        branch: create.body.new_branch_name,
+        new_branch: 'relwolf/main',
+        force_push: true,
+        force_overwrite_new_branch: true,
+        message: 'chore: Release',
+      });
+      expect(change.body.files).toEqual([
+        {operation: 'create', path: 'a.txt', content: 'bmV3'},
+        {
+          operation: 'update',
+          path: 'b.txt',
+          content: 'Y2hhbmdlZA==',
+          sha: 'blob-b.txt',
+        },
+        {operation: 'delete', path: 'c.txt', sha: 'blob-c.txt'},
+      ]);
+      expect(calls.at(-1)).toMatchObject({method: 'DELETE'});
+      expect(calls.at(-1)!.url.pathname).toContain('/branches/relwolf-base');
+    });
+
+    it('recreates an existing branch and reopens its pull requests if overwriting is not supported', async () => {
+      vi.useFakeTimers({shouldAdvanceTime: true});
+
+      try {
+        let pullState = 'open';
+        const {calls, done} = commit(call => {
+          const {pathname} = call.url;
+
+          if (call.method === 'POST' && pathname.endsWith('/contents')) {
+            return call.body.new_branch
+              ? {status: 422, json: {message: 'branch already exists'}}
+              : {json: {}};
+          }
+
+          if (pathname.endsWith('/pulls') && call.method === 'GET') {
+            return {json: [giteaPull()]};
+          }
+
+          if (pathname.endsWith('/pulls/4')) {
+            if (call.method === 'PATCH') {
+              pullState = 'open';
+            }
+
+            return {json: giteaPull({state: pullState})};
+          }
+
+          if (call.method === 'DELETE' && pathname.endsWith('/relwolf/main')) {
+            pullState = 'closed';
+          }
+
+          return {json: {}};
+        });
+
+        await vi.runAllTimersAsync();
+        await done;
+
+        const steps = calls
+          .filter(call => call.method !== 'GET')
+          .map(
+            call =>
+              `${call.method} ${call.url.pathname
+                .replace('/api/v1/repos/lupiq/relwolf/', '')
+                .replace(/relwolf-base\/.*/, 'relwolf-base/*')}`,
+          );
+
+        expect(steps).toEqual([
+          'POST branches',
+          'POST contents',
+          'DELETE branches/relwolf/main',
+          'POST branches',
+          'POST contents',
+          'PATCH pulls/4',
+          'DELETE branches/relwolf-base/*',
+        ]);
+        expect(calls.find(call => call.method === 'PATCH')!.body).toEqual({
+          state: 'open',
+        });
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('does not hide other errors', async () => {
+      const {done} = commit(call =>
+        call.url.pathname.endsWith('/contents') && call.method === 'POST'
+          ? {status: 500, json: {message: 'boom'}}
+          : {json: {}},
+      );
+
+      await expect(done).rejects.toThrow(/500/);
+    });
+  });
+
+  describe('tags and releases', () => {
+    it('creates tags and peels existing ones to their commit', async () => {
+      const {provider} = make(call =>
+        call.method === 'POST'
+          ? {status: 409, json: {message: 'exists'}}
+          : {json: {name: 'v1', commit: {sha: 'realcommit'}}},
+      );
+
+      await expect(provider.createTag('v1', 'other')).resolves.toEqual({
+        created: false,
+        sha: 'realcommit',
+      });
+    });
+
+    it('reports created tags', async () => {
+      const {provider, calls} = make(() => ({status: 201, json: {}}));
+
+      await expect(provider.createTag('v1', 'sha')).resolves.toEqual({
+        created: true,
+        sha: 'sha',
+      });
+      expect(calls[0]!.body).toEqual({tag_name: 'v1', target: 'sha'});
+    });
+
+    it('checks and creates releases', async () => {
+      const {provider, calls} = make(call =>
+        call.method === 'GET'
+          ? {status: 404, json: {}}
+          : {status: 201, json: {}},
+      );
+
+      expect(await provider.releaseExists('v1')).toBe(false);
+      await provider.createRelease({
+        tag: 'v1',
+        name: 'v1',
+        body: 'notes',
+        prerelease: true,
+      });
+      expect(calls[1]!.body).toEqual({
+        tag_name: 'v1',
+        name: 'v1',
+        body: 'notes',
+        prerelease: true,
+      });
+    });
+  });
+
+  it('finds and saves comments', async () => {
+    const {provider, calls} = make(call =>
+      call.method === 'GET'
+        ? {
+            json: [
+              {id: 1, body: 'x'},
+              {id: 9, body: '<!-- relwolf:state v1 -->'},
+            ],
+          }
+        : {json: {}},
+    );
+
+    expect(await provider.findComment(4, 'relwolf:state')).toMatchObject({
+      id: 9,
+    });
+    await provider.saveComment(4, 'new');
+    await provider.saveComment(4, 'edit', 9);
+
+    expect(
+      calls.slice(1).map(call => [call.method, call.url.pathname]),
+    ).toEqual([
+      ['POST', '/api/v1/repos/lupiq/relwolf/issues/4/comments'],
+      ['PATCH', '/api/v1/repos/lupiq/relwolf/issues/comments/9'],
+    ]);
+  });
+});
+
 describe('createProviderFromEnv', () => {
   it('requires a token', () => {
     expect(() => createProviderFromEnv({GITLAB_CI: 'true'})).toThrow(
@@ -967,6 +1346,34 @@ describe('createProviderFromEnv', () => {
     ).toBe('');
   });
 
+  it.each([
+    ['FORGEJO_ACTIONS', 'forgejo'],
+    ['GITEA_ACTIONS', 'gitea'],
+  ])('configures Gitea or Forgejo from %s before GitHub', (marker, name) => {
+    const ctx = createProviderFromEnv({
+      [marker]: 'true',
+      GITHUB_ACTIONS: 'true',
+      RELWOLF_TOKEN: 't',
+      GITHUB_REPOSITORY: 'lupiq/relwolf',
+      GITHUB_API_URL: 'https://git.example.com/api/v1',
+      GITHUB_REF_TYPE: 'branch',
+      GITHUB_REF_NAME: 'main',
+    });
+
+    expect(ctx.provider.name).toBe(name);
+    expect(ctx.currentBranch).toBe('main');
+  });
+
+  it('needs the API URL of Gitea and Forgejo', () => {
+    expect(() =>
+      createProviderFromEnv({
+        RELWOLF_PROVIDER: 'gitea',
+        RELWOLF_TOKEN: 't',
+        GITHUB_REPOSITORY: 'a/b',
+      }),
+    ).toThrow(/API URL/);
+  });
+
   it('allows an explicit provider and rejects unknown ones', () => {
     const env = {RELWOLF_TOKEN: 't', GITHUB_REPOSITORY: 'a/b'};
 
@@ -975,7 +1382,7 @@ describe('createProviderFromEnv', () => {
     ).toBe('github');
     expect(() =>
       createProviderFromEnv({...env, RELWOLF_PROVIDER: 'bitbucket'}),
-    ).toThrow(/gitlab" or "github/);
+    ).toThrow(/gitlab", "github", "gitea" or "forgejo/);
     expect(() => createProviderFromEnv(env)).toThrow(/Could not detect/);
   });
 });

@@ -370,7 +370,7 @@ export const configSchema = z.strictObject({
     .boolean()
     .default(false)
     .describe(
-      'Pass RELWOLF_TOKEN, GITHUB_TOKEN and GITLAB_TOKEN to the pre-commit-script; they are removed from its environment by default.',
+      'Pass RELWOLF_TOKEN, GITHUB_TOKEN, GITLAB_TOKEN and GITEA_TOKEN to the pre-commit-script; they are removed from its environment by default.',
     ),
   'pull-request-title': z
     .string()

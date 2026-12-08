@@ -24,9 +24,11 @@ These must pass before a pull request is merged (CI runs them as well):
 | `pnpm build`        | Compile to `dist/`             |
 | `pnpm docs:build`   | Build the documentation site   |
 
-`pnpm test:coverage` creates a coverage report. `pnpm test:e2e` runs the GitLab and GitHub end-to-end tests and needs
-`GITLAB_E2E_TOKEN` and `GH_E2E_TOKEN`; it is optional for contributors. Pass a file to run only one provider, e.g.
-`pnpm test:e2e e2e/github.e2e.test.ts`. The AI release notes scenarios additionally need the Copilot CLI and
+`pnpm test:coverage` creates a coverage report. `pnpm test:e2e` runs the GitLab, GitHub and Gitea/Forgejo end-to-end tests and
+needs `GITLAB_E2E_TOKEN`, `GH_E2E_TOKEN` and `GITEA_E2E_*`; it is optional for contributors. Pass a file to run only one
+provider, e.g. `pnpm test:e2e e2e/github.e2e.test.ts`. You do not need an account for Gitea and Forgejo:
+`export $(e2e/gitea-local.sh forgejo 17) && pnpm test:e2e e2e/gitea.e2e.test.ts` starts a throwaway instance in Docker
+(remove it with `docker rm -f relwolf-forgejo`). The AI release notes scenarios additionally need the Copilot CLI and
 `COPILOT_GITHUB_TOKEN` and are skipped without it.
 
 When you change behaviour, add or adjust a test in the matching file under `test/`. When you add or change a

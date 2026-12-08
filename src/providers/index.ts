@@ -1,3 +1,4 @@
+import {GiteaProvider} from './gitea.js';
 import {GitHubProvider} from './github.js';
 import {GitLabProvider} from './gitlab.js';
 import type {FetchLike} from './http.js';
@@ -16,7 +17,7 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
   if (!value) {
     throw new Error(
       name === 'RELWOLF_TOKEN'
-        ? 'Missing required environment variable RELWOLF_TOKEN. Create an access token and provide it as a masked CI/CD variable (GitLab) or as the "token" input of the action (GitHub), see https://relwolf.lupiq.io/guide/gitlab and https://relwolf.lupiq.io/guide/github.'
+        ? 'Missing required environment variable RELWOLF_TOKEN. Create an access token and provide it as a masked CI/CD variable (GitLab) or as the "token" input of the action (GitHub, Gitea, Forgejo), see https://relwolf.lupiq.io/guide/gitlab, https://relwolf.lupiq.io/guide/github and https://relwolf.lupiq.io/guide/gitea.'
         : `Missing required environment variable ${name}. It is set by the CI platform; is relwolf running inside a CI job?`,
     );
   }
@@ -24,21 +25,41 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
   return value;
 }
 
-export function detectProvider(env: NodeJS.ProcessEnv): 'gitlab' | 'github' {
+export type ProviderName = 'gitlab' | 'github' | 'gitea' | 'forgejo';
+
+const PROVIDER_NAMES: ReadonlyArray<ProviderName> = [
+  'gitlab',
+  'github',
+  'gitea',
+  'forgejo',
+];
+
+export function detectProvider(env: NodeJS.ProcessEnv): ProviderName {
   const explicit = env.RELWOLF_PROVIDER;
 
   if (explicit) {
-    if (explicit !== 'gitlab' && explicit !== 'github') {
+    const name = PROVIDER_NAMES.find(candidate => candidate === explicit);
+
+    if (!name) {
       throw new Error(
-        `RELWOLF_PROVIDER must be "gitlab" or "github", got "${explicit}"`,
+        `RELWOLF_PROVIDER must be "gitlab", "github", "gitea" or "forgejo", got "${explicit}"`,
       );
     }
 
-    return explicit;
+    return name;
   }
 
   if (env.GITLAB_CI) {
     return 'gitlab';
+  }
+
+  // Forgejo and Gitea Actions set the GitHub variables as well, so they have to be checked first.
+  if (env.FORGEJO_ACTIONS) {
+    return 'forgejo';
+  }
+
+  if (env.GITEA_ACTIONS) {
+    return 'gitea';
   }
 
   if (env.GITHUB_ACTIONS) {
@@ -46,7 +67,7 @@ export function detectProvider(env: NodeJS.ProcessEnv): 'gitlab' | 'github' {
   }
 
   throw new Error(
-    'Could not detect the CI provider; set RELWOLF_PROVIDER to "gitlab" or "github"',
+    'Could not detect the CI provider; set RELWOLF_PROVIDER to "gitlab", "github", "gitea" or "forgejo"',
   );
 }
 
@@ -62,7 +83,9 @@ export function createProviderFromEnv(
 ): ProviderContext {
   const token = required(env, 'RELWOLF_TOKEN');
 
-  if (detectProvider(env) === 'gitlab') {
+  const name = detectProvider(env);
+
+  if (name === 'gitlab') {
     return {
       provider: new GitLabProvider({
         apiUrl: required(env, 'CI_API_V4_URL'),
@@ -72,6 +95,38 @@ export function createProviderFromEnv(
       }),
       currentBranch: env.CI_COMMIT_BRANCH ?? '',
       defaultBranch: env.CI_DEFAULT_BRANCH,
+    };
+  }
+
+  if (name === 'gitea' || name === 'forgejo') {
+    const apiUrl =
+      env.FORGEJO_API_URL ?? env.GITEA_API_URL ?? env.GITHUB_API_URL;
+
+    if (!apiUrl) {
+      throw new Error(
+        `Missing the API URL of ${name}. It is set as GITHUB_API_URL (and ${name === 'forgejo' ? 'FORGEJO' : 'GITEA'}_API_URL) by the Actions runner; set it to e.g. https://${name}.example.com/api/v1 when running elsewhere.`,
+      );
+    }
+
+    return {
+      provider: new GiteaProvider({
+        apiUrl,
+        repository: required(
+          {
+            ...env,
+            GITHUB_REPOSITORY:
+              env.GITHUB_REPOSITORY ??
+              env.FORGEJO_REPOSITORY ??
+              env.GITEA_REPOSITORY,
+          },
+          'GITHUB_REPOSITORY',
+        ),
+        token,
+        name,
+        ...options,
+      }),
+      currentBranch:
+        env.GITHUB_REF_TYPE === 'branch' ? (env.GITHUB_REF_NAME ?? '') : '',
     };
   }
 

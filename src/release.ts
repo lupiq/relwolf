@@ -647,6 +647,7 @@ const TOKEN_VARIABLES = new Set([
   'RELWOLF_TOKEN',
   'GITHUB_TOKEN',
   'GITLAB_TOKEN',
+  'GITEA_TOKEN',
 ]);
 
 function preCommitScriptEnv(options: RunOptions): NodeJS.ProcessEnv {

@@ -4,7 +4,7 @@ import packageJson from '../../package.json' with {type: 'json'};
 const hostname = 'https://relwolf.lupiq.io';
 const releaseVersion = `v${packageJson.version}`;
 const siteDescription =
-  'Automate your releases with Conventional Commits. Review every change before it ships. Release bot for GitLab and GitHub.';
+  'Automate your releases with Conventional Commits. Review every change before it ships. Release bot for GitLab, GitHub, Gitea and Forgejo.';
 
 export default defineConfig({
   title: 'relwolf',
@@ -154,6 +154,7 @@ export default defineConfig({
           {text: 'Set up with AI', link: '/guide/ai-setup'},
           {text: 'GitLab', link: '/guide/gitlab'},
           {text: 'GitHub', link: '/guide/github'},
+          {text: 'Gitea and Forgejo', link: '/guide/gitea'},
           {text: 'How it works', link: '/guide/how-it-works'},
           {text: 'relwolf vs. release-please', link: '/guide/comparison'},
           {text: 'Version rules', link: '/guide/version-rules'},
@@ -181,7 +182,10 @@ export default defineConfig({
         text: 'Reference',
         link: '/reference/',
         items: [
-          {text: 'GitHub vs. GitLab', link: '/reference/github-vs-gitlab'},
+          {
+            text: 'GitHub vs. GitLab vs. Gitea',
+            link: '/reference/github-vs-gitlab',
+          },
           {
             text: 'Environment variables',
             link: '/reference/environment-variables',

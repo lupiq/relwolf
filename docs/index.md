@@ -2,12 +2,12 @@
 layout: home
 title: relwolf - Releases, without the release hassle.
 titleTemplate: false
-description: Automate releases with Conventional Commits and review every change before it ships. Release bot for GitLab CI and GitHub Actions, a release-please alternative.
+description: Automate releases with Conventional Commits and review every change before it ships. Release bot for GitLab CI, GitHub Actions, Gitea Actions and Forgejo Actions, a release-please alternative.
 
 hero:
   name: relwolf
   text: Releases, without the release hassle.
-  tagline: Automate your releases with Conventional Commits. Review every change before it ships. For GitLab and GitHub.
+  tagline: Automate your releases with Conventional Commits. Review every change before it ships. For GitLab, GitHub, Gitea and Forgejo.
   image:
     src: /logo.svg
     alt: relwolf logo
@@ -24,6 +24,9 @@ hero:
     - theme: alt
       text: GitHub
       link: /guide/github
+    - theme: alt
+      text: Gitea and Forgejo
+      link: /guide/gitea
 
 features:
   - title: Set up with your AI agent
@@ -34,10 +37,10 @@ features:
     details: Changelog and new version arrive as a release merge (pull) request. Nothing is tagged until a person merges it, and you can edit the release title and text first.
     link: /guide/how-it-works
     linkText: How it works
-  - title: GitLab and GitHub
-    details: The same workflow on gitlab.com, self-managed GitLab, github.com and GitHub Enterprise. A Docker image for GitLab CI, an Action for GitHub. One run per job, no daemon, no webhooks.
+  - title: GitLab, GitHub, Gitea and Forgejo
+    details: The same workflow on gitlab.com, self-managed GitLab, github.com, GitHub Enterprise, Gitea, Forgejo and Codeberg. A Docker image for GitLab CI, Gitea Actions and Forgejo Actions, an Action for GitHub. One run per job, no daemon, no webhooks.
     link: /reference/github-vs-gitlab
-    linkText: GitHub vs. GitLab
+    linkText: Platform differences
   - title: Conventional Commits in, SemVer out
     details: feat, fix and breaking changes determine the next version, including 0.x and pre-releases. Choose which commit types release with patch-types and minor-types. Reverted commits do not count.
     link: /guide/version-rules
@@ -72,7 +75,7 @@ features:
 
 relwolf fits you if:
 
-- you host on **GitLab** (gitlab.com or self-managed) and want release automation that works the same as on GitHub,
+- you host on **GitLab**, **Gitea** or **Forgejo** (self-managed or Codeberg) and want release automation that works the same as on GitHub,
 - you want a **human to approve every release** by merging a release request,
 - you want **control over the changelog** through [git-cliff](https://git-cliff.org) templates,
 - you release a **monorepo** or keep versions in several files and ecosystems,
@@ -164,10 +167,33 @@ relwolf:
     - relwolf
 ```
 
+```yaml [Gitea / Forgejo Actions]
+# .gitea/workflows/release.yml (Forgejo: .forgejo/workflows/release.yml)
+name: Release
+on:
+  push:
+    branches: [main]
+concurrency:
+  group: release
+jobs:
+  relwolf:
+    runs-on: docker # a label of your runner
+    container:
+      image: ghcr.io/lupiq/relwolf:0 # x-relwolf-major
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # relwolf needs the full history and all tags
+      - run: relwolf
+        env:
+          RELWOLF_TOKEN: ${{ secrets.RELWOLF_TOKEN }}
+```
+
 :::
 
-Step by step: [GitHub guide](/guide/github) (tokens, GitHub App, repository settings) and
-[GitLab guide](/guide/gitlab) (token scope, merge method).
+Step by step: [GitHub guide](/guide/github) (tokens, GitHub App, repository settings),
+[GitLab guide](/guide/gitlab) (token scope, merge method) and [Gitea and Forgejo guide](/guide/gitea) (token scopes,
+runner notes).
 
 ## Configure what you need
 
@@ -198,12 +224,12 @@ A `cliff.toml` is optional too: without one, git-cliff's built-in default produc
 ## relwolf and release-please
 
 relwolf follows the workflow of Google's [release-please](https://github.com/googleapis/release-please). release-please
-is excellent, but it exists for GitHub only. relwolf brings the same review-first workflow to **GitLab** and runs
+is excellent, but it exists for GitHub only. relwolf brings the same review-first workflow to **GitLab, Gitea and Forgejo** and runs
 equally on GitHub.
 
 |                  | relwolf                                                                                  | release-please                                        |
 | ---------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Platforms        | GitLab and GitHub                                                                        | GitHub only                                           |
+| Platforms        | GitLab, GitHub, Gitea and Forgejo                                                        | GitHub only                                           |
 | Changelog        | git-cliff: a `cliff.toml` controls the whole format                                      | Sections per commit type, `default` or `github` notes |
 | Versioning       | Conventional Commits or Changesets                                                       | Conventional Commits                                  |
 | Reverted commit  | Cancels the original; both stay out of the changelog                                     | Listed in a `Reverts` section                         |
@@ -214,9 +240,9 @@ See the [full comparison](/guide/comparison), including where release-please goe
 
 ## Good to know
 
-- Supported platforms are GitLab and GitHub.
+- Supported platforms are GitLab, GitHub, Gitea and Forgejo.
 - relwolf is distributed as a [Docker image](/reference/docker-image) (linux/amd64 and linux/arm64) and as a GitHub
-  Action (Linux runners only). It is not published to npm.
+  Action (Linux runners only). On Gitea and Forgejo use the image as the container of an Actions job. It is not published to npm.
 - It needs squash merging and a full clone; shallow clones abort with an error.
 - Only release requests from relwolf's own release branch in the same project are tagged. Labelled requests from forks
   or other branches are skipped.

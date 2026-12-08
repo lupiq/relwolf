@@ -17,9 +17,11 @@ changesets writes the changelogs instead and this page does not apply.
 - Packages that were only bumped to follow linked versions get the [`no-changes-text`](/configuration/relwolf-yaml#release-request)
   placeholder instead of an empty entry.
 - git-cliff's [GitLab](https://git-cliff.org/docs/integration/gitlab) and
-  [GitHub](https://git-cliff.org/docs/integration/github) integrations (`remote` context such as PR/MR numbers and
-  usernames) work out of the box: relwolf passes `RELWOLF_TOKEN` to git-cliff as `GITLAB_TOKEN` or `GITHUB_TOKEN`
-  (depending on the provider) and, on GitLab, `CI_API_V4_URL` as `GITLAB_API_URL`. Variables you set yourself take
+  [GitHub](https://git-cliff.org/docs/integration/github) and
+  [Gitea](https://git-cliff.org/docs/integration/gitea) integrations (`remote` context such as PR/MR numbers and
+  usernames) work out of the box: relwolf passes `RELWOLF_TOKEN` to git-cliff as `GITLAB_TOKEN`, `GITHUB_TOKEN` or
+  `GITEA_TOKEN` (depending on the provider) and, on GitLab, `CI_API_V4_URL` as `GITLAB_API_URL` (on Gitea and Forgejo the
+  server URL as `GITEA_API_URL`). Variables you set yourself take
   precedence. The token is only used when your `cliff.toml` uses the integration.
 - Use `RELWOLF_GIT_CLIFF` to run your own git-cliff executable instead of the bundled one.
 - **Release emoji**: relwolf passes the emoji of the release title (see `release-emoji`, also if you add one by hand
