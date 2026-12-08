@@ -46,8 +46,9 @@ Only things that are not enforced by ESLint, Prettier, commitlint or the type ch
   pre-release mode, otherwise at the last stable tag.
 - Tag and commit text from MR bodies is untrusted: tags go through `isValidReleaseTag`, `<!--` is escaped in notes.
 - Changelog format is purely git-cliff configuration (`cliff.toml`).
-- Updaters are pure `(content, version, file, key) => content` functions without dependencies that keep formatting;
-  lockfiles come via `companions()` in `src/updaters/index.ts`.
+- Updaters are pure `(content, version, file, key) => content` functions that keep formatting; lockfiles come via
+  `companions()` in `src/updaters/index.ts`. The `query` option (JSONPath, `multi-match`) of json/yaml/toml goes through
+  `src/updaters/query.ts` (`json-p3`); YAML is edited with `yaml`, TOML with `@decimalturn/toml-patch`.
 - The job log should explain decisions (`plan.ts`), and HTTP errors carry provider-specific hints.
 - Docker image: no `ENTRYPOINT` (GitLab overrides it), `relwolf` on the `PATH`, amd64 + arm64, pinned Copilot CLI
   (`@github/copilot`, same version as in the workflows) for the default AI release notes provider.

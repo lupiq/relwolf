@@ -29,20 +29,33 @@ const prereleaseId = z
   .regex(/^[0-9A-Za-z-]+$/, 'must only contain [0-9A-Za-z-]');
 
 const updaterSchema = z.strictObject({
-  type: z.enum(UPDATER_TYPES).describe('Kind of file to update.'),
-  path: z
+  'type': z.enum(UPDATER_TYPES).describe('Kind of file to update.'),
+  'path': z
     .string()
     .min(1)
     .optional()
     .describe(
       'File to update, relative to the package path. Defaults to the usual file of the type; required for json, yaml, toml and generic.',
     ),
-  key: z
+  'key': z
     .string()
     .min(1)
     .optional()
     .describe('Dotted key path of the version (json, yaml and toml updaters).'),
-  lockfiles: z
+  'query': z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      'JSONPath (RFC 9535) of the string to update, e.g. "$.items[?@.name==\'a\'].version"; alternative to "key" (json, yaml and toml updaters).',
+    ),
+  'multi-match': z
+    .boolean()
+    .optional()
+    .describe(
+      'Update every match of "query" instead of failing if there is more than one. Default: false.',
+    ),
+  'lockfiles': z
     .boolean()
     .optional()
     .describe('Also update the lockfiles next to the manifest.'),
@@ -647,6 +660,10 @@ export interface UpdaterConfig {
   path: string;
   /** Dotted key path of the json/yaml/toml updaters. */
   key?: string;
+  /** JSONPath of the json/yaml/toml updaters, instead of `key`. */
+  query?: string;
+  /** Whether a `query` may match (and update) several values. */
+  multiMatch?: boolean;
   /** Whether lockfiles next to the manifest are updated too. */
   lockfiles: boolean;
 }
@@ -889,15 +906,27 @@ function buildUpdater(
 
   const needsKey = KEY_TYPES.has(updater.type);
 
-  if (needsKey && !updater.key) {
+  if (needsKey && !updater.key && !updater.query) {
     throw new ConfigError(
-      `Package "${rawPath}": updater "${updater.type}" requires a "key" (e.g. "version")`,
+      `Package "${rawPath}": updater "${updater.type}" requires a "key" (e.g. "version") or a "query"`,
     );
   }
 
-  if (!needsKey && updater.key) {
+  if (updater.key && updater.query) {
     throw new ConfigError(
-      `Package "${rawPath}": "key" is only supported by the json, yaml and toml updaters`,
+      `Package "${rawPath}": "key" and "query" cannot be combined`,
+    );
+  }
+
+  if (!needsKey && (updater.key || updater.query)) {
+    throw new ConfigError(
+      `Package "${rawPath}": "key" and "query" are only supported by the json, yaml and toml updaters`,
+    );
+  }
+
+  if (updater['multi-match'] !== undefined && !updater.query) {
+    throw new ConfigError(
+      `Package "${rawPath}": "multi-match" requires a "query"`,
     );
   }
 
@@ -905,6 +934,9 @@ function buildUpdater(
     type: updater.type,
     path: join(configured, 'Updater path'),
     ...(updater.key ? {key: updater.key} : {}),
+    ...(updater.query
+      ? {query: updater.query, multiMatch: updater['multi-match'] ?? false}
+      : {}),
     lockfiles: updater.lockfiles ?? true,
   };
 }

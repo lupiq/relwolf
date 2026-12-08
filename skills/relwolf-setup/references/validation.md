@@ -6,7 +6,7 @@ Check the prepared `relwolf.yaml` against these rules:
 
 - Valid YAML; only keys of the schema (https://relwolf.lupiq.io/schema.json - fetch it if unsure about a key).
 - Every `packages` path exists; every updater `path` exists relative to its package (top-level `updaters` relative to
-  the repository root); `json`, `yaml`, `toml` and `generic` updaters have a `path`; the keys exist in the file.
+  the repository root); `json`, `yaml`, `toml` and `generic` updaters have a `path`; the keys and queries match in the file.
 - `generic` files contain an `x-relwolf-version` (or `x-relwolf-version:<component>`) marker, or the user agreed to
   add it. Top-level `updaters` only support `type: generic`.
 - At most one package without `component`; components are unique, valid tag parts, and not `root`.

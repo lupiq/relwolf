@@ -50,17 +50,17 @@ Ask whether each candidate should be released on its own. Modules that always sh
 
 ## Mapping files to updaters
 
-| File                                      | Updater                                              |
-| ----------------------------------------- | ---------------------------------------------------- |
-| `package.json`                            | `package-json` (lockfiles are updated by default)    |
-| `pom.xml`                                 | `pom-xml`                                            |
-| `build.gradle(.kts)`, `gradle.properties` | `gradle`                                             |
-| `pyproject.toml`                          | `pyproject`                                          |
-| `Cargo.toml`                              | `cargo`                                              |
-| `*.csproj`, `Directory.Build.props`       | `dotnet`                                             |
-| `Chart.yaml`                              | `helm`                                               |
-| other JSON/YAML/TOML with a version key   | `json` / `yaml` / `toml` with `path` and `key`       |
-| any text with a version                   | `generic` plus an `x-relwolf-version` marker comment |
+| File                                      | Updater                                                |
+| ----------------------------------------- | ------------------------------------------------------ |
+| `package.json`                            | `package-json` (lockfiles are updated by default)      |
+| `pom.xml`                                 | `pom-xml`                                              |
+| `build.gradle(.kts)`, `gradle.properties` | `gradle`                                               |
+| `pyproject.toml`                          | `pyproject`                                            |
+| `Cargo.toml`                              | `cargo`                                                |
+| `*.csproj`, `Directory.Build.props`       | `dotnet`                                               |
+| `Chart.yaml`                              | `helm`                                                 |
+| other JSON/YAML/TOML with a version key   | `json` / `yaml` / `toml` with `path` and `key`/`query` |
+| any text with a version                   | `generic` plus an `x-relwolf-version` marker comment   |
 
 Only offer updaters for files that exist. For default paths, `key`, `lockfiles` and markers read
 https://relwolf.lupiq.io/configuration/updaters. Paths of package updaters are relative to the package path;

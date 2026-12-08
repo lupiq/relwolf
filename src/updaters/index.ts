@@ -5,19 +5,22 @@ import {updateDotnet} from './dotnet.js';
 import {UpdaterError} from './errors.js';
 import {updateComponentMarkers, updateGeneric} from './generic.js';
 import {updateGradle} from './gradle.js';
-import {updateJson, updatePackageLock} from './json.js';
+import {updateJson, updateJsonQuery, updatePackageLock} from './json.js';
 import {updatePackageJson} from './package-json.js';
 import {updatePomXml} from './pom-xml.js';
+import type {QueryOptions} from './query.js';
 import {
   cargoName,
   updateCargo,
   updateCargoLock,
   updatePyproject,
   updateToml,
+  updateTomlQuery,
 } from './toml.js';
-import {updateHelm, updateYaml} from './yaml.js';
+import {updateHelm, updateYaml, updateYamlQuery} from './yaml.js';
 
 export {updateComponentMarkers, UpdaterError};
+export type {QueryOptions};
 
 export type UpdaterFn = (
   content: string,
@@ -40,13 +43,36 @@ const updaters: Record<UpdaterType, UpdaterFn> = {
   'generic': updateGeneric,
 };
 
+const queryUpdaters: Partial<
+  Record<
+    UpdaterType,
+    (
+      content: string,
+      version: string,
+      file: string,
+      options: QueryOptions,
+    ) => string
+  >
+> = {
+  json: updateJsonQuery,
+  yaml: updateYamlQuery,
+  toml: updateTomlQuery,
+};
+
 export function applyUpdater(
   type: UpdaterType,
   content: string,
   version: string,
   file: string,
   key = '',
+  query?: QueryOptions,
 ): string {
+  const byQuery = query && queryUpdaters[type];
+
+  if (byQuery) {
+    return byQuery(content, version, file, query);
+  }
+
   return updaters[type](content, version, file, key);
 }
 

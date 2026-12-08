@@ -1,4 +1,7 @@
+import {parse, patch} from '@decimalturn/toml-patch';
+
 import {UpdaterError} from './errors.js';
+import {locate, type QueryOptions, setAt} from './query.js';
 
 const SECTION = /^\s*\[\s*([^[\]]+?)\s*\]\s*(?:#.*)?$/;
 const ARRAY_SECTION = /^\s*\[\[/;
@@ -68,6 +71,30 @@ export function updateToml(
   }
 
   return updated;
+}
+
+/** Sets the strings matched by a JSONPath in a TOML document; formatting and comments stay untouched. */
+export function updateTomlQuery(
+  content: string,
+  version: string,
+  file: string,
+  options: QueryOptions,
+): string {
+  let data: unknown;
+
+  try {
+    data = parse(content);
+  } catch (error) {
+    throw new UpdaterError(
+      `${file}: invalid TOML: ${(error as Error).message}`,
+    );
+  }
+
+  for (const location of locate(data, options, file)) {
+    setAt(data, location, version);
+  }
+
+  return patch(content, data);
 }
 
 /** Updates `[project] version` (PEP 621) or `[tool.poetry] version`. */

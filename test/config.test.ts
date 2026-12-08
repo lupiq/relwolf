@@ -59,6 +59,22 @@ packages:
     ]);
   });
 
+  it('resolves a query with multi-match', () => {
+    const config = parseConfig(
+      'packages:\n  ".":\n    updaters: [{ type: yaml, path: a.yaml, query: "$..version", multi-match: true }]',
+    );
+
+    expect(config.packages[0]!.updaters).toEqual([
+      {
+        type: 'yaml',
+        path: 'a.yaml',
+        query: '$..version',
+        multiMatch: true,
+        lockfiles: true,
+      },
+    ]);
+  });
+
   it('resolves monorepo paths relative to each package', () => {
     const config = parseConfig(`
 prerelease: rc
@@ -116,6 +132,21 @@ packages:
       'json without key',
       'packages:\n  ".":\n    updaters: [{ type: json, path: a.json }]',
       /requires a "key"/,
+    ],
+    [
+      'key and query',
+      'packages:\n  ".":\n    updaters: [{ type: json, path: a.json, key: a, query: $.a }]',
+      /cannot be combined/,
+    ],
+    [
+      'multi-match without query',
+      'packages:\n  ".":\n    updaters: [{ type: json, path: a.json, key: a, multi-match: true }]',
+      /requires a "query"/,
+    ],
+    [
+      'query on a fixed updater',
+      'packages:\n  ".":\n    updaters: [{ type: cargo, query: $.a }]',
+      /only supported by/,
     ],
     [
       'key on a fixed updater',

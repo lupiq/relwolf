@@ -1,4 +1,7 @@
+import {parseDocument} from 'yaml';
+
 import {UpdaterError} from './errors.js';
+import {locate, type QueryOptions} from './query.js';
 
 const ENTRY = /^(\s*)(?:"([^"]+)"|'([^']+)'|([^\s:#'"-][^:#]*?))\s*:(?:\s+|$)/;
 const VALUE = /^("[^"]*"|'[^']*'|[^\s#"'][^#]*?)(\s+#.*)?\s*$/;
@@ -92,6 +95,27 @@ export function updateYaml(
   }
 
   return updated;
+}
+
+/** Sets the scalars matched by a JSONPath in a YAML document; quotes, comments and layout are kept. */
+export function updateYamlQuery(
+  content: string,
+  version: string,
+  file: string,
+  options: QueryOptions,
+): string {
+  const doc = parseDocument(content);
+  const error = doc.errors[0];
+
+  if (error) {
+    throw new UpdaterError(`${file}: invalid YAML: ${error.message}`);
+  }
+
+  for (const location of locate(doc.toJS(), options, file)) {
+    doc.setIn(location, version);
+  }
+
+  return String(doc);
 }
 
 /** Updates `version` and, if present, `appVersion` of a Helm Chart.yaml. */

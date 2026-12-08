@@ -1341,6 +1341,9 @@ async function updateFile(
     version,
     file,
     updater.key,
+    updater.query === undefined
+      ? undefined
+      : {query: updater.query, multiMatch: updater.multiMatch ?? false},
   );
 
   if (!updater.lockfiles) {

@@ -1,4 +1,5 @@
 import {UpdaterError} from './errors.js';
+import {locate, type QueryOptions, setAt} from './query.js';
 
 function parse(content: string, file: string): unknown {
   try {
@@ -44,6 +45,22 @@ export function updateJson(
   }
 
   node[last] = version;
+
+  return serialize(data, content);
+}
+
+/** Sets the strings matched by a JSONPath in a JSON document, keeping indentation and trailing newline. */
+export function updateJsonQuery(
+  content: string,
+  version: string,
+  file: string,
+  options: QueryOptions,
+): string {
+  const data = parse(content, file);
+
+  for (const location of locate(data, options, file)) {
+    setAt(data, location, version);
+  }
 
   return serialize(data, content);
 }

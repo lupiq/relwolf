@@ -40,8 +40,10 @@
     "@changesets/config": "4.1.0",
     "@changesets/pre": "3.0.1",
     "@changesets/read": "1.1.0",
+    "@decimalturn/toml-patch": "3.3.5",
     "@manypkg/get-packages": "3.1.0",
     "git-cliff": "2.14.2",
+    "json-p3": "3.0.3",
     "yaml": "2.9.1",
     "zod": "4.6.7"
   },

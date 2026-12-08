@@ -487,6 +487,74 @@ describe('structured updaters', () => {
   });
 });
 
+describe('query updaters', () => {
+  const run = (
+    type: 'json' | 'yaml' | 'toml',
+    content: string,
+    query: string,
+    multiMatch = false,
+  ): string =>
+    applyUpdater(type, content, '2.0.0', `x.${type}`, '', {query, multiMatch});
+
+  const filter = "$.items[?@.name=='b'].version";
+
+  it('updates a filtered array element in JSON', () => {
+    const input =
+      '{"items":[{"name":"a","version":"1"},{"name":"b","version":"1"}]}\n';
+
+    expect(JSON.parse(run('json', input, filter))).toEqual({
+      items: [
+        {name: 'a', version: '1'},
+        {name: 'b', version: '2.0.0'},
+      ],
+    });
+    expect(
+      JSON.parse(run('json', input, '$.items[0].version')).items[0],
+    ).toEqual({
+      name: 'a',
+      version: '2.0.0',
+    });
+  });
+
+  it('updates a filtered array element in YAML and keeps comments and quotes', () => {
+    const input =
+      '# c\nitems:\n  - name: a\n    version: \'1\' # keep\n  - name: b\n    version: "1"\n';
+
+    expect(run('yaml', input, filter)).toBe(
+      input.replace('version: "1"', 'version: "2.0.0"'),
+    );
+    expect(run('yaml', input, '$.items[0].version')).toBe(
+      input.replace("'1'", "'2.0.0'"),
+    );
+  });
+
+  it('updates an array of tables in TOML and keeps comments', () => {
+    const input =
+      '# top\n[[bin]]\nname = "a"\nversion = "1"\n\n[[bin]]\nname = "b"\nversion = \'1\' # keep\n';
+
+    expect(run('toml', input, "$.bin[?@.name=='b'].version")).toBe(
+      input.replace("'1'", "'2.0.0'"),
+    );
+  });
+
+  it('fails on several matches unless multiMatch is set', () => {
+    const input = '{"items":[{"version":"1"},{"version":"1"}]}';
+
+    expect(() => run('json', input, '$..version')).toThrow(/matches 2 values/);
+    expect(JSON.parse(run('json', input, '$..version', true))).toEqual({
+      items: [{version: '2.0.0'}, {version: '2.0.0'}],
+    });
+  });
+
+  it('fails on no match, a non-string value and an invalid query', () => {
+    expect(() => run('json', '{"a":"1"}', '$.b')).toThrow(/matches nothing/);
+    expect(() => run('json', '{"a":1}', '$.a')).toThrow(/not a string/);
+    expect(() => run('json', '{"a":"1"}', '$[')).toThrow(/invalid query/);
+    expect(() => run('toml', 'a = ', '$.a')).toThrow(UpdaterError);
+    expect(() => run('yaml', 'a: [', '$.a')).toThrow(/invalid YAML/);
+  });
+});
+
 describe('package-lock companions', () => {
   it('updates both root version fields', () => {
     const lock =

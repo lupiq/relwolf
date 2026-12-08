@@ -902,6 +902,15 @@
                   "type": "string",
                   "minLength": 1
                 },
+                "query": {
+                  "description": "JSONPath (RFC 9535) of the string to update, e.g. \"$.items[?@.name=='a'].version\"; alternative to \"key\" (json, yaml and toml updaters).",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "multi-match": {
+                  "description": "Update every match of \"query\" instead of failing if there is more than one. Default: false.",
+                  "type": "boolean"
+                },
                 "lockfiles": {
                   "description": "Also update the lockfiles next to the manifest.",
                   "type": "boolean"

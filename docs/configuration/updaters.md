@@ -7,19 +7,19 @@ description: Update the version in package.json, pom.xml, Gradle, pyproject.toml
 
 Updaters change the version in your project files in the release commit.
 
-| Type           | Default path       | What it changes                                                                                 |
-| -------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
-| `package-json` | `package.json`     | the top-level `"version"` (and the lockfiles, see below)                                        |
-| `pom-xml`      | `pom.xml`          | the project's own `<version>` (not the parent's or any dependency's)                            |
-| `gradle`       | `build.gradle`     | a top-level `version = '…'` / `version "…"` (Groovy/Kotlin DSL) or `version=…` in `.properties` |
-| `pyproject`    | `pyproject.toml`   | `[project] version` (PEP 621) or `[tool.poetry] version`; dynamic versions are not supported    |
-| `cargo`        | `Cargo.toml`       | `[package] version` or `[workspace.package] version` (and the own entry in `Cargo.lock`)        |
-| `dotnet`       | – (`path` needed)  | the first `<Version>` of a `.csproj` or `Directory.Build.props`                                 |
-| `helm`         | `Chart.yaml`       | `version` and, if present, `appVersion`                                                         |
-| `json`         | – (`path` + `key`) | the string at a key path of any JSON file                                                       |
-| `yaml`         | – (`path` + `key`) | the scalar at a key path of any block-style YAML file                                           |
-| `toml`         | – (`path` + `key`) | the string at a key path of any TOML file                                                       |
-| `generic`      | – (`path` needed)  | the first version on every line containing a marker (see below)                                 |
+| Type           | Default path                  | What it changes                                                                                 |
+| -------------- | ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| `package-json` | `package.json`                | the top-level `"version"` (and the lockfiles, see below)                                        |
+| `pom-xml`      | `pom.xml`                     | the project's own `<version>` (not the parent's or any dependency's)                            |
+| `gradle`       | `build.gradle`                | a top-level `version = '…'` / `version "…"` (Groovy/Kotlin DSL) or `version=…` in `.properties` |
+| `pyproject`    | `pyproject.toml`              | `[project] version` (PEP 621) or `[tool.poetry] version`; dynamic versions are not supported    |
+| `cargo`        | `Cargo.toml`                  | `[package] version` or `[workspace.package] version` (and the own entry in `Cargo.lock`)        |
+| `dotnet`       | – (`path` needed)             | the first `<Version>` of a `.csproj` or `Directory.Build.props`                                 |
+| `helm`         | `Chart.yaml`                  | `version` and, if present, `appVersion`                                                         |
+| `json`         | – (`path` + `key` or `query`) | the string at a key path or JSONPath of any JSON file                                           |
+| `yaml`         | – (`path` + `key` or `query`) | the scalar at a key path or JSONPath of any YAML file                                           |
+| `toml`         | – (`path` + `key` or `query`) | the string at a key path or JSONPath of any TOML file                                           |
+| `generic`      | – (`path` needed)             | the first version on every line containing a marker (see below)                                 |
 
 Each updater takes a `path`, relative to the package; it is optional for types with a default path. The path may be a glob (e.g. `charts/*/Chart.yaml`); every tracked file that matches is updated, and a glob without match fails the run.
 
@@ -47,7 +47,7 @@ updaters:
 
 ## Key paths
 
-The `json`, `yaml` and `toml` updaters replace the string at a dotted `key` path. Array indices are not supported, and keys containing dots cannot be addressed.
+The `json`, `yaml` and `toml` updaters replace the string at a dotted `key` path. Array indices are not supported, and keys containing dots cannot be addressed; the `key` path of `yaml` only works for block-style YAML. Use a [`query`](#jsonpath-queries) for those cases.
 
 ```yaml
 updaters:
@@ -61,6 +61,38 @@ updaters:
     path: pyproject.toml
     key: tool.mytool.version
 ```
+
+## JSONPath queries
+
+Instead of `key`, the `json`, `yaml` and `toml` updaters accept a `query`: a [JSONPath (RFC 9535)](https://www.rfc-editor.org/rfc/rfc9535) that selects the string to replace. It can address array elements, keys containing dots and elements selected by a filter. `key` and `query` cannot be combined.
+
+```yaml
+updaters:
+  - type: json
+    path: package.json
+    query: $.packages[0].version
+  - type: yaml
+    path: charts/values.yaml
+    query: $.images[?@.name=='api'].tag
+  - type: toml
+    path: config.toml
+    query: $.bin[?@.name=='cli'].version
+```
+
+Quote the query in YAML if it contains `:`, `#` or starts with a special character.
+
+- The query must match **exactly one** string. No match, several matches and a match that is not a string fail the run.
+- With `multi-match: true`, every match is updated; at least one match is still required.
+
+  ```yaml
+  updaters:
+    - type: yaml
+      path: values.yaml
+      query: $..image.tag
+      multi-match: true
+  ```
+
+- The query is evaluated against the parsed document, so the YAML updater also works with flow-style YAML (and then re-serializes the document: quotes, comments and layout are kept, but flow collections such as `{a: 1}` are written as `{ a: 1 }`). The TOML updater keeps comments and formatting. Multi-document YAML files are not supported.
 
 ## Generic updater
 

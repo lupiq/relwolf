@@ -305,7 +305,7 @@ for generating per-module changelogs with git-cliff, adding component tags and `
 - Squash merging is required. release-please also supports merge commits.
 - release-please goes further in some areas: it has built-in release types for many ecosystems, workspace plugins
   that bump dependants (Node, Cargo, Maven), a `patch` marker and start/end marker blocks, and JSONPath and XPath
-  updaters. relwolf covers dependants through the Changesets strategy and uses dotted key paths without array indices.
+  updaters. relwolf covers dependants through the Changesets strategy and supports JSONPath queries (RFC 9535) for JSON, YAML and TOML files.
 
 Having trouble? See [Troubleshooting](https://relwolf.lupiq.io/reference/troubleshooting).
 

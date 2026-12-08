@@ -32,9 +32,9 @@ changelogs of the other packages), `exclude-paths` (globs that never count, e.g.
 
 ## 3. Updaters
 
-Per package `updaters: [{type: ..., path?, key?, lockfiles?}]`, paths relative to the package. Types:
+Per package `updaters: [{type: ..., path?, key?, query?, multi-match?, lockfiles?}]`, paths relative to the package. Types:
 `package-json`, `pom-xml`, `gradle`, `pyproject`, `cargo`, `dotnet`, `helm`, `json`, `yaml`, `toml`, `generic`.
-`json`, `yaml`, `toml` and `generic` require `path`; `json`, `yaml`, `toml` take a dotted `key`. `generic` replaces the
+`json`, `yaml`, `toml` and `generic` require `path`; `json`, `yaml`, `toml` take either a dotted `key` or a JSONPath `query` (RFC 9535, for array elements or keys with dots; it must match exactly one string unless `multi-match: true`). `generic` replaces the
 version at a marker comment such as `# x-relwolf-version`. Files shared by several components (README, docs) go into
 the top-level `updaters` (type `generic`, path relative to the repository root) with `x-relwolf-version:<component>`
 markers. When adding a marker to a file (README, workflow, Dockerfile), add the marker comment in that file too.
