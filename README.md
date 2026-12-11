@@ -257,6 +257,9 @@ Lockfiles that repeat the project's own version (`package-lock.json`, `Cargo.loc
 manifest. Any other file works with a marker comment at the end of the line that holds the version, for example
 `x-relwolf-version` in a YAML comment next to `tag: 1.2.3`.
 
+The `json`, `yaml` and `toml` updaters address the version by dotted `key` or by JSONPath `query` (array elements,
+filters, keys with dots).
+
 `x-relwolf-minor` and `x-relwolf-major` update floating references such as `@v1`. In monorepos, component markers such
 as `x-relwolf-version:api` keep several versions in one file. See
 [Updaters](https://relwolf.lupiq.io/configuration/updaters).
@@ -304,8 +307,8 @@ for generating per-module changelogs with git-cliff, adding component tags and `
 - With `strategy: changesets`, `RELWOLF_RELEASE_AS` is not supported.
 - Squash merging is required. release-please also supports merge commits.
 - release-please goes further in some areas: it has built-in release types for many ecosystems, workspace plugins
-  that bump dependants (Node, Cargo, Maven), a `patch` marker and start/end marker blocks, and JSONPath and XPath
-  updaters. relwolf covers dependants through the Changesets strategy and supports JSONPath queries (RFC 9535) for JSON, YAML and TOML files.
+  that bump dependants (Node, Cargo, Maven), a `patch` marker and start/end marker blocks, and an XPath
+  updater. relwolf covers dependants through the Changesets strategy and supports JSONPath queries (RFC 9535) for JSON, YAML and TOML files.
 
 Having trouble? See [Troubleshooting](https://relwolf.lupiq.io/reference/troubleshooting).
 

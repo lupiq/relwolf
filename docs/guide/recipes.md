@@ -147,5 +147,6 @@ See [AI release notes](/configuration/ai-release-notes) for providers, contexts,
 
 - Several packages in one repository: [Monorepos](/configuration/monorepos)
 - PHP, Dart, Flutter and any JSON, YAML or TOML file: the `json`, `yaml` and `toml` updaters in
-  [Key paths](/configuration/updaters#key-paths)
+  [Key paths](/configuration/updaters#key-paths); array elements, keys with dots and filters via
+  [JSONPath queries](/configuration/updaters#jsonpath-queries)
 - Ruby, `setup.py`, Elixir and any other text file: the [generic updater](/configuration/updaters#generic-updater)
