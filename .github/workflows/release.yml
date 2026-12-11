@@ -47,7 +47,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: npm install --global @github/copilot@1.0.122
+      - run: npm install --global @github/copilot@1.0.123
       - uses: actions/create-github-app-token@v3.4.0
         id: app-token
         with:
