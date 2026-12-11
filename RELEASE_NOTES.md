@@ -1,5 +1,31 @@
 # Release Notes
 
+## 🌵 [0.21.0](https://github.com/lupiq/relwolf/releases/tag/v0.21.0) - 2026-12-11
+
+- **JSONPath queries for updaters**: The `json`, `yaml` and `toml` updaters now accept a `query` option instead of `key`. It takes a [JSONPath (RFC 9535)](https://www.rfc-editor.org/rfc/rfc9535) expression.
+  - A query can address **array elements**, **keys containing dots** and **filter-selected elements**, for example `$.images[?@.name=='api'].tag`.
+  - The query must match **exactly one string**. No match, several matches or a non-string match fail the run.
+  - The new **`multi-match: true`** option updates every match, but at least one match is still required.
+  - `key` and `query` cannot be combined, and `multi-match` requires a `query`. Config validation reports these cases with clear errors.
+  - Existing `key` configurations keep working. The docs now point to `query` for the cases `key` can't handle: array indices, dotted keys and flow-style YAML.
+
+- **Format preservation**
+  - **JSON**: indentation and trailing newline are kept.
+  - **TOML**: comments and formatting are kept.
+  - **YAML**: the document is parsed and re-serialized, so it also works with flow-style YAML.
+    - Quotes, comments and layout are kept.
+    - Flow collections are rewritten as `{ a: 1 }`.
+    - Multi-document YAML files are not supported.
+
+- **Gitea and Forgejo in the `relwolf-setup` AI skill**
+  - The skill now detects Gitea and Forgejo, including Codeberg and `.gitea/` or `.forgejo/` workflows.
+  - It has a new `ci-gitea.md` reference with a workflow that uses the relwolf Docker image as the job container.
+  - It lists the token and repository settings for these platforms.
+  - It also knows the new `query` and `multi-match` options.
+  - The Gitea guide and AI setup docs link to the skill.
+
+- **Docs**: The README no longer says relwolf lacks array-index key paths. It now states JSONPath support for JSON, YAML and TOML.
+
 ## 🍇 [0.20.0](https://github.com/lupiq/relwolf/releases/tag/v0.20.0) - 2026-12-08
 
 - **Gitea and Forgejo support**: relwolf now runs on **Gitea** and **Forgejo** (including Codeberg) through their Actions, alongside GitLab and GitHub. Both share one provider. The release request is a pull request, and tags, releases and labels (`relwolf: pending` / `relwolf: tagged`) work as on the other platforms.
