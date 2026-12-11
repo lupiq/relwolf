@@ -2,6 +2,20 @@
 
 <!-- git-cliff: end of header -->
 
+## 🌵 [0.21.0](https://github.com/lupiq/relwolf/releases/tag/v0.21.0) - 2026-12-11
+
+[See changes](https://github.com/lupiq/relwolf/compare/v0.20.0...v0.21.0)
+
+### 🚀 Features
+
+- **updaters**: Support JSONPath queries in the json, yaml and toml updaters ([7c8bdf6](https://github.com/lupiq/relwolf/commit/7c8bdf6c0cd0fa0f5b9a0ff7c2031d074d88f216))
+
+### 📚 Documentation
+
+- **skill**: Add Gitea and Forgejo to the setup skill and its docs ([c6aed65](https://github.com/lupiq/relwolf/commit/c6aed6511a9897a0a9e402a7210e9cc29241febc))
+
+---
+
 ## 🍇 [0.20.0](https://github.com/lupiq/relwolf/releases/tag/v0.20.0) - 2026-12-08
 
 [See changes](https://github.com/lupiq/relwolf/compare/v0.19.0...v0.20.0)
