@@ -2,6 +2,16 @@
 
 <!-- git-cliff: end of header -->
 
+## 🌞 [0.21.1](https://github.com/lupiq/relwolf/releases/tag/v0.21.1) - 2026-12-12
+
+[See changes](https://github.com/lupiq/relwolf/compare/v0.21.0...v0.21.1)
+
+### 📚 Documentation
+
+- Update comparison, recipes and README for JSONPath queries ([e03d7b6](https://github.com/lupiq/relwolf/commit/e03d7b6fc3b9e09b4429463b608950850e818e5c))
+
+---
+
 ## 🌵 [0.21.0](https://github.com/lupiq/relwolf/releases/tag/v0.21.0) - 2026-12-11
 
 [See changes](https://github.com/lupiq/relwolf/compare/v0.20.0...v0.21.0)
