@@ -3,7 +3,7 @@
   "version": "0.21.0",
   "description": "Releases, without the release hassle. Automate your releases with Conventional Commits. Review every change before it ships.",
   "type": "module",
-  "packageManager": "pnpm@12.28.0",
+  "packageManager": "pnpm@12.29.0",
   "repository": "https://github.com/lupiq/relwolf",
   "license": "MIT",
   "author": "lupiq",
