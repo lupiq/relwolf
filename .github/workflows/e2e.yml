@@ -4,7 +4,8 @@ name: E2E
 # Gitea and Forgejo instances started in Docker (see e2e/).
 # GitLab needs the secret GITLAB_E2E_TOKEN and GITLAB_E2E_PROJECT_ID (secret or variable).
 # GitHub needs the secret GH_E2E_TOKEN and GH_E2E_REPOSITORY, e.g. "lupiq/relwolf-e2e" (secret or variable).
-# The AI release notes scenarios run the GitHub Copilot CLI and need the secret COPILOT_GITHUB_TOKEN; without it they are skipped.
+# The AI release notes scenarios run the GitHub Copilot CLI (costs Copilot credits). They need the secret
+# COPILOT_GITHUB_TOKEN and are only run manually (workflow_dispatch); on push they are skipped.
 
 on:
   workflow_dispatch:
@@ -37,7 +38,7 @@ jobs:
         env:
           GITLAB_E2E_TOKEN: ${{ secrets.GITLAB_E2E_TOKEN }}
           GITLAB_E2E_PROJECT_ID: ${{ secrets.GITLAB_E2E_PROJECT_ID || vars.GITLAB_E2E_PROJECT_ID }}
-          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          COPILOT_GITHUB_TOKEN: ${{ (github.event_name == 'workflow_dispatch' && secrets.COPILOT_GITHUB_TOKEN) || '' }}
       - name: Job summary
         if: always()
         run: node e2e/summary.ts e2e-report.json GitLab
@@ -59,7 +60,7 @@ jobs:
         env:
           GH_E2E_TOKEN: ${{ secrets.GH_E2E_TOKEN }}
           GH_E2E_REPOSITORY: ${{ secrets.GH_E2E_REPOSITORY || vars.GH_E2E_REPOSITORY }}
-          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          COPILOT_GITHUB_TOKEN: ${{ (github.event_name == 'workflow_dispatch' && secrets.COPILOT_GITHUB_TOKEN) || '' }}
       - name: Job summary
         if: always()
         run: node e2e/summary.ts e2e-report.json GitHub
@@ -89,7 +90,7 @@ jobs:
       - name: Run E2E tests
         run: pnpm test:e2e e2e/gitea.e2e.test.ts
         env:
-          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          COPILOT_GITHUB_TOKEN: ${{ (github.event_name == 'workflow_dispatch' && secrets.COPILOT_GITHUB_TOKEN) || '' }}
       - name: Job summary
         if: always()
         run: node e2e/summary.ts e2e-report.json "${{ matrix.flavor }} ${{ matrix.tag }}"
