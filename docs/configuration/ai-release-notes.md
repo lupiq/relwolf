@@ -1,6 +1,6 @@
 ---
 title: AI release notes
-description: Let an AI model summarize every release in the release request, the changelog, the release notes and additional Markdown files.
+description: Configure Copilot CLI, OpenAI-compatible APIs or Anthropic to draft editable release summaries for releases, changelogs and Markdown files.
 ---
 
 # AI release notes
@@ -47,7 +47,7 @@ Only enable this with an endpoint you trust with that content.
   permission and without custom instructions, and removes all other tokens from its environment. `model` is optional
   and defaults to the one of the CLI.
 - **`openai`**: any OpenAI-compatible `/chat/completions` API (OpenAI, Azure OpenAI, Ollama, a gateway for Claude, …)
-  over plain HTTP. `base-url` and `model` are required, the key comes from `RELWOLF_AI_API_KEY`. For gateways that
+  through its HTTP API. `base-url` and `model` are required, the key comes from `RELWOLF_AI_API_KEY`. For gateways that
   issue short-lived OAuth 2.0 tokens (e.g. the [Swisscom Swiss AI Platform](#swisscom-swiss-ai-platform)), set
   `token-url`: relwolf then fetches an access token via the client credentials grant, using `RELWOLF_AI_CLIENT_ID` and
   `RELWOLF_AI_CLIENT_SECRET` instead of `RELWOLF_AI_API_KEY`.
@@ -57,6 +57,7 @@ Only enable this with an endpoint you trust with that content.
 
 ```yaml [relwolf.yaml]
 ai-release-notes:
+  release: true
   provider: openai
   base-url: https://api.openai.com/v1
   model: gpt-4.1-mini
@@ -64,6 +65,7 @@ ai-release-notes:
 
 ```yaml [relwolf.yaml]
 ai-release-notes:
+  release: true
   provider: anthropic
   model: claude-sonnet-4-5
 ```
@@ -78,6 +80,7 @@ behind an OAuth 2.0 gateway. Use the "Production Url" of your subscription in th
 
 ```yaml [relwolf.yaml]
 ai-release-notes:
+  release: true
   provider: openai
   base-url: https://api.swisscom.com/products/swiss-ai-platform/all-models/v1
   token-url: https://api.swisscom.com/products/oauth2/token
@@ -94,6 +97,10 @@ for vLLM:
 
 ```yaml [relwolf.yaml]
 ai-release-notes:
+  release: true
+  provider: openai
+  base-url: https://gateway.example.com/v1
+  model: your-model
   max-output-tokens: 16000
   request-body:
     chat_template_kwargs:
@@ -107,8 +114,8 @@ ai-release-notes:
 
 `changelog` adds the release notes to the new changelog entry above its first `###` section (at the end without one).
 `release` adds them above the notes of the created release. Set either to `true` or to an object with its own options
-(see below) and `packages` / `exclude-packages`. They are independent: `changelog` does not change the release and vice
-versa, and with both set the notes are generated separately for each. Without them, `additional-files` alone only writes files.
+(see below) and `packages` / `exclude-packages`. Each output has its own settings. Identical inputs share one model call.
+Set only `additional-files` to write summaries exclusively to separate files.
 
 Every entry of `additional-files` writes its own release notes to a Markdown file: a new entry with the release icon,
 linked version, date, and release notes is prepended below the `# <file-title>` heading of `file` (created if
@@ -127,6 +134,13 @@ the root) and `${component}` (the component name, `root` without one), which wri
 `release` and in each entry of `additional-files`.
 
 ```yaml [relwolf.yaml]
+packages:
+  app:
+    component: app
+  internal:
+    component: internal
+  tools:
+    component: tools
 ai-release-notes:
   changelog:
     exclude-packages: [internal] # no notes in the changelog of this package
@@ -144,10 +158,8 @@ monorepos every package gets its own release notes. `strategy: changesets` is no
 The release notes are rendered between hidden `relwolf:summary` markers in the release request:
 
 - Every block names what it is generated for: the tag, the package, and the changelog, the release or the file.
-- It is generated again whenever the input of the model changes (the commits and diff of the release, taking
-  `include-paths` and `exclude-paths` into account, the model, language or prompt), so it is always up to date when you
-  merge. With `generate: always` (default) the model is only called in that case; if nothing changed, the existing text
-  is kept and costs nothing.
+- With `generate: always` (default), relwolf regenerates unedited summaries when the input changes.
+  The input includes the selected context, model, language and prompt. Identical inputs reuse the existing text.
 - If you edit the text, relwolf keeps your version. Clear the text to leave the release notes out. A new version (new tag)
   starts with fresh release notes.
 - If the model cannot be reached or answers with an error, the release goes on without new release notes and the request
@@ -205,8 +217,7 @@ call the model leave it untouched.
 
 `audience` is free text and `users` by default. Set it to `developers` for more technical release notes focused on APIs,
 configuration, migrations, and compatibility, or to any audience of your own such as `product managers`. The text is
-passed to the model as `${audience}`. All audiences get important breaking changes highlighted first, including newly
-added, changed, or removed properties.
+passed to the model as `${audience}`. The built-in prompt asks the model to highlight breaking changes first. Review the result against the diff before merging.
 
 `include-paths` limits the `full-diff` context to matching repository-relative glob paths (default: all files), and
 `exclude-paths` then removes matching paths from it, e.g. `include-paths: [src/**, docs/**]` with

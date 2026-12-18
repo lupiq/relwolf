@@ -240,6 +240,15 @@ importers:
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
+      '@fontsource-variable/hanken-grotesk':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/just-another-hand':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/questrial':
+        specifier: 5.3.1
+        version: 5.3.1
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -279,6 +288,9 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.0(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      vue:
+        specifier: 3.5.46
+        version: 3.5.46(@typescript/typescript6@6.0.2)
 
 packages:
 
@@ -967,6 +979,15 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fontsource-variable/hanken-grotesk@5.3.1':
+    resolution: {integrity: sha512-ySeVPck2WO9F12RQchVM102SIfKWVR7mnP0cMBMO9XN2hKduqluDJkZ3mCVKRcWP9YaZj4ZZ9gKNitzGc9izFA==}
+
+  '@fontsource/just-another-hand@5.3.1':
+    resolution: {integrity: sha512-nkR1JeRk3iSm4Dek+Q84y5qNLVnglAVNnV3/X4xRT/AzgfHcdWlpsB7LJ5BaoPgyKh4dV4GA2hG/N0+7vho7TQ==}
+
+  '@fontsource/questrial@5.3.1':
+    resolution: {integrity: sha512-dOicOxeo8AkivM3WgeqlV+5Ow/LI8+30exEqPLeXLl7Z8C8BmUabQ4om/VyPn/MTNZtvyDNQMZyIILItwUGT7g==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3550,6 +3571,12 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fontsource-variable/hanken-grotesk@5.3.1': {}
+
+  '@fontsource/just-another-hand@5.3.1': {}
+
+  '@fontsource/questrial@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

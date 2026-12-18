@@ -1,18 +1,19 @@
 ---
-title: How relwolf works
-description: Understand the two phases of a relwolf run - tagging merged releases and preparing the release merge request - and how state is kept.
+title: How release requests work
+description: Follow both phases of a CI run, from tagging merged requests to preparing the next release. Learn how relwolf preserves edits and handles retries.
 ---
 
 # How it works
 
-Each run executes two phases.
+A run on the configured release branch handles merged requests first. It can publish a release and open the next
+request in the same job.
 
 <img src="/img/relwolf-flow.svg" class="rw-flow-light" width="720" height="612" loading="lazy" decoding="async" alt="Flowchart of a relwolf run: a push starts the CI job, which tags a merged release request if there is one, then prepares or updates the release request if there are releasable commits, and waits for a human to review and merge it." style="max-width:100%;height:auto" />
 <img src="/img/relwolf-flow-dark.svg" class="rw-flow-dark" width="720" height="612" loading="lazy" decoding="async" alt="Flowchart of a relwolf run: a push starts the CI job, which tags a merged release request if there is one, then prepares or updates the release request if there are releasable commits, and waits for a human to review and merge it." style="max-width:100%;height:auto" />
 
 ## 1. Tag merged releases
 
-Merge requests labelled `relwolf: pending` that were merged into the default branch get their tag created on the commit
+Merge requests labelled `relwolf: pending` that were merged into the release branch get their tag created on the commit
 the merge produced (the squash commit) and a release published. The notes are taken from the merge request description,
 so you can edit them before merging. Afterwards the label is switched to `relwolf: tagged`.
 
@@ -20,13 +21,14 @@ Only merge requests from relwolf's own release branches (`relwolf/<branch>` or `
 project are tagged, because anyone who may set labels could otherwise publish a release for an arbitrary merge request.
 Labelled merge requests from other branches or forks are skipped with a message in the job log.
 
-Every step is idempotent, so a failed job can simply be re-run. If the tag already exists on another commit, the run
+If the merge commit is not yet in the history of this checkout, relwolf defers the request to a later run.
+On a retry, relwolf reuses a tag on the correct commit and skips an existing release. If the tag already exists on another commit, the run
 aborts instead of publishing a release for it.
 
 ## 2. Prepare the next release
 
-For every configured package, the commits since the last release tag are analysed. If something releasable happened,
-relwolf
+With Conventional Commits, relwolf analyses each package since its highest reachable stable version.
+If the [version rules](/guide/version-rules) call for a release, relwolf
 
 - generates the new changelog entry with [git-cliff](https://git-cliff.org/),
 - updates the version in the configured files,
@@ -69,19 +71,19 @@ With several packages every line of the version analysis is prefixed with the pa
 
 ## Skipped pipelines
 
-Pipelines that are not branch pipelines for the default branch (merge request pipelines, tag pipelines, other branches)
-are skipped without an error.
+After loading configuration and provider credentials, relwolf skips tags, merge requests and other branches.
+The `branch` option overrides GitLab’s `CI_DEFAULT_BRANCH` or the Actions default of `main`.
 
 ## The merge request is the state
 
 The release merge request body stores the release notes (between hidden `relwolf:notes` markers), the base commit and
 an optional [version request](/guide/release-as). If title and body are identical to the new result, nothing is
-recommitted. There is no database and no other state.
+recommitted. No separate database is needed.
 
 ## Git access
 
-The CI job provides a full git clone. Git is used **read-only**; all writes (branch commit, merge request, labels, tags,
-releases) go through the provider API. Only the [`pre-commit-script`](/configuration/relwolf-yaml#pre-commit-script)
+The CI job provides a full git clone. relwolf uses the provider API for all remote writes. It also creates a local
+lightweight tag if the tag from phase one is missing in the checkout, so phase two sees the new release. Only the [`pre-commit-script`](/configuration/relwolf-yaml#pre-commit-script)
 and the [Changesets](/configuration/changesets) strategy write to the working tree, which is reset afterwards.
 
 ## Example timeline

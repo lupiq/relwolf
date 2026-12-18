@@ -1,6 +1,6 @@
 ---
 title: Version file updaters
-description: Update the version in package.json, pom.xml, Gradle, pyproject.toml, Cargo.toml, .NET, Helm, JSON/YAML/TOML files or any text file with relwolf updaters and the x-relwolf-version marker.
+description: Update manifests and lockfiles or use JSONPath queries and marker comments to keep versions in sync across project files.
 ---
 
 # Updaters
@@ -13,7 +13,7 @@ Updaters change the version in your project files in the release commit.
 | `pom-xml`      | `pom.xml`                     | the project's own `<version>` (not the parent's or any dependency's)                            |
 | `gradle`       | `build.gradle`                | a top-level `version = '…'` / `version "…"` (Groovy/Kotlin DSL) or `version=…` in `.properties` |
 | `pyproject`    | `pyproject.toml`              | `[project] version` (PEP 621) or `[tool.poetry] version`; dynamic versions are not supported    |
-| `cargo`        | `Cargo.toml`                  | `[package] version` or `[workspace.package] version` (and the own entry in `Cargo.lock`)        |
+| `cargo`        | `Cargo.toml`                  | `[package] version` or `[workspace.package] version` (and its own entry in `Cargo.lock`)        |
 | `dotnet`       | – (`path` needed)             | the first `<Version>` of a `.csproj` or `Directory.Build.props`                                 |
 | `helm`         | `Chart.yaml`                  | `version` and, if present, `appVersion`                                                         |
 | `json`         | – (`path` + `key` or `query`) | the string at a key path or JSONPath of any JSON file                                           |
@@ -26,7 +26,7 @@ Each updater takes a `path`, relative to the package; it is optional for types w
 In monorepos, a file with the versions of several components uses [component markers](#component-markers-monorepos)
 and the top-level `updaters`.
 
-All updaters keep the formatting, comments and indentation of the file; only the version is replaced.
+Updaters aim to preserve formatting. YAML queries can change whitespace when the document is written back. See [JSONPath queries](#jsonpath-queries).
 
 ## Lockfiles
 
@@ -35,48 +35,54 @@ Lockfiles that repeat the project's own version are updated together with the ma
 | Updater        | Also updates                                                |
 | -------------- | ----------------------------------------------------------- |
 | `package-json` | `package-lock.json` and `npm-shrinkwrap.json` (both places) |
-| `cargo`        | the entry of the own crate in `Cargo.lock`                  |
+| `cargo`        | the package’s own entry in `Cargo.lock`                     |
 
 A missing lockfile is skipped silently. Other lockfiles (`pnpm-lock.yaml`, `yarn.lock`, `poetry.lock`, `composer.lock`, `Gemfile.lock`) do not contain the version of the project itself, so there is nothing to update. To leave lockfiles alone:
 
-```yaml
-updaters:
-  - type: package-json
-    lockfiles: false
+```yaml [relwolf.yaml]
+packages:
+  '.':
+    updaters:
+      - type: package-json
+        lockfiles: false
 ```
 
 ## Key paths
 
 The `json`, `yaml` and `toml` updaters replace the string at a dotted `key` path. Array indices are not supported, and keys containing dots cannot be addressed; the `key` path of `yaml` only works for block-style YAML. Use a [`query`](#jsonpath-queries) for those cases.
 
-```yaml
-updaters:
-  - type: yaml
-    path: pubspec.yaml # Dart / Flutter
-    key: version
-  - type: json
-    path: composer.json # PHP
-    key: version
-  - type: toml
-    path: pyproject.toml
-    key: tool.mytool.version
+```yaml [relwolf.yaml]
+packages:
+  '.':
+    updaters:
+      - type: yaml
+        path: pubspec.yaml # Dart / Flutter
+        key: version
+      - type: json
+        path: composer.json # PHP
+        key: version
+      - type: toml
+        path: pyproject.toml
+        key: tool.mytool.version
 ```
 
 ## JSONPath queries
 
 Instead of `key`, the `json`, `yaml` and `toml` updaters accept a `query`: a [JSONPath (RFC 9535)](https://www.rfc-editor.org/rfc/rfc9535) that selects the string to replace. It can address array elements, keys containing dots and elements selected by a filter. `key` and `query` cannot be combined.
 
-```yaml
-updaters:
-  - type: json
-    path: package.json
-    query: $.packages[0].version
-  - type: yaml
-    path: charts/values.yaml
-    query: $.images[?@.name=='api'].tag
-  - type: toml
-    path: config.toml
-    query: $.bin[?@.name=='cli'].version
+```yaml [relwolf.yaml]
+packages:
+  '.':
+    updaters:
+      - type: json
+        path: package.json
+        query: $.packages[0].version
+      - type: yaml
+        path: charts/values.yaml
+        query: $.images[?@.name=='api'].tag
+      - type: toml
+        path: config.toml
+        query: $.bin[?@.name=='cli'].version
 ```
 
 Quote the query in YAML if it contains `:`, `#` or starts with a special character.
@@ -84,12 +90,14 @@ Quote the query in YAML if it contains `:`, `#` or starts with a special charact
 - The query must match **exactly one** string. No match, several matches and a match that is not a string fail the run.
 - With `multi-match: true`, every match is updated; at least one match is still required.
 
-  ```yaml
-  updaters:
-    - type: yaml
-      path: values.yaml
-      query: $..image.tag
-      multi-match: true
+  ```yaml [relwolf.yaml]
+  packages:
+    '.':
+      updaters:
+        - type: yaml
+          path: values.yaml
+          query: $..image.tag
+          multi-match: true
   ```
 
 - The query is evaluated against the parsed document, so the YAML updater also works with flow-style YAML (and then re-serializes the document: quotes, comments and layout are kept, but flow collections such as `{a: 1}` are written as `{ a: 1 }`). The TOML updater keeps comments and formatting. Multi-document YAML files are not supported.

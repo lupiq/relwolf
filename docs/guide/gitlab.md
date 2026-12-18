@@ -1,11 +1,11 @@
 ---
-title: Release automation for GitLab CI
-description: Set up relwolf as a GitLab CI job to open release merge requests from Conventional Commits, tag merged releases and create GitLab releases.
+title: Release automation with GitLab CI
+description: Create a GitLab token, configure squash merging and run relwolf on GitLab.com or a self-managed instance.
 ---
 
 # GitLab
 
-Works with gitlab.com and self-managed instances.
+Run relwolf as a Docker job on GitLab.com or a self-managed instance.
 
 ::: tip Set up with your AI agent
 The [`relwolf-setup` skill](/guide/ai-setup) can create the files of this guide for you.
@@ -39,6 +39,8 @@ relwolf:
     - relwolf
 ```
 
+If you set `branch` in `relwolf.yaml`, update the job rule to match that branch as well.
+
 The image has no `ENTRYPOINT`, so `relwolf` is simply a command on the `PATH`. `resource_group` prevents two relwolf
 jobs from running at the same time.
 
@@ -66,7 +68,7 @@ Run a pipeline manually (_Build → Pipelines → Run pipeline_) on the default 
 
 ## What you will see
 
-With the default settings:
+For example, a patch after `v1.2.2` on `main` produces the following results.
 
 - A merge request `chore(release): Create release v1.2.3` from `relwolf/main`, labelled `relwolf: pending`.
-- After the merge: the tag `v1.2.3`, a GitLab release with the changelog entry and the label `relwolf: tagged`.
+- On the next run after merging, the tag `v1.2.3`, a GitLab release with the changelog entry and the label `relwolf: tagged`.

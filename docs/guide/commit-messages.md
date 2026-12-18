@@ -1,6 +1,6 @@
 ---
-title: Writing commit messages for relwolf
-description: Best practices for Conventional Commits - type, description, scope with ticket numbers, breaking changes - and how to enforce them locally with Git hooks.
+title: Writing Conventional Commits
+description: Write commit headers, scopes and breaking change footers that relwolf understands. Check messages locally with Husky and commitlint.
 ---
 
 # Commit messages
@@ -11,7 +11,8 @@ enforce good messages.
 
 ## Best practices
 
-relwolf only needs a valid header (`type(scope)!: Description`). Everything else is up to your team; these conventions
+Use a header like `feat(search): Add filters`. The scope and the breaking-change marker `!` are optional.
+The parser needs whitespace after the colon and a non-empty description. It lowercases the type. Everything else is up to your team; these conventions
 keep a history readable and the changelog useful.
 
 ::: info Opinionated
@@ -29,7 +30,7 @@ BREAKING CHANGE: what breaks and how to migrate
 ```
 
 - **Type.** Use a known type in lower case: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`.
-  Only the types in [`minor-types` and `patch-types`](/configuration/relwolf-yaml#commit-types) trigger a release.
+  For non-breaking changes, only the types in [`minor-types` and `patch-types`](/configuration/relwolf-yaml#commit-types) trigger a release.
 - **Description.** Write it so that it completes the sentence "If applied, this commit will …": imperative, present
   tense, starts with a capital letter, no full stop. `Add search` rather than `added search` or `Adds search`.
 - **Code in backticks.** Wrap class, function, file and option names in backticks, for example
@@ -38,7 +39,7 @@ BREAKING CHANGE: what breaks and how to migrate
 - **Body.** Explain the motivation and contrast it with the previous behaviour. Separate it from the header with an empty
   line.
 - **Breaking changes.** Add `!` before the colon, e.g. `feat(api)!: Remove status endpoint`, and describe the impact in
-  a `BREAKING CHANGE:` footer if the header is not enough. Either one bumps the major version.
+  a `BREAKING CHANGE:` footer if the header is not enough. Either takes priority over the type. Before 1.0.0 the default bump is minor, then major.
 - **One logical change per commit.** The bump level and the changelog are derived per commit, so mixed commits end up
   in the wrong place.
 - **Squash merges.** relwolf analyses the commits on the default branch, so with squash merging the squash commit
@@ -83,7 +84,7 @@ BREAKING CHANGE: The ticket endpoints no longer support listing all entities.
 
 ## Tooling
 
-relwolf ignores commits that do not follow the format, so a wrong header silently means "no release". A local Git hook
+A malformed header cannot trigger a version bump, even with a breaking-change footer. A local Git hook
 catches mistakes before they reach the repository. relwolf itself uses [Husky](https://typicode.github.io/husky/) and
 [commitlint](https://commitlint.js.org/); see its
 [`.husky/commit-msg`](https://github.com/lupiq/relwolf/blob/main/.husky/commit-msg) and

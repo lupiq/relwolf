@@ -1,6 +1,6 @@
 ---
 title: Migrating existing changelogs
-description: Adopt relwolf in a project with an existing history and changelog - split a root changelog into one per module with git-cliff and add component tags.
+description: Keep existing tags, split a changelog by package and choose the starting commit when adopting relwolf.
 ---
 
 # Migrating existing changelogs
@@ -20,7 +20,7 @@ git cliff --include-path "services/orders/**" \
 
 - `--include-path` limits each file to the commits touching that module.
 - Repeat for every module. To rebuild the root changelog without the modules, use `--exclude-path` for each module path.
-- Review and commit the files like any other change. Commit them with a type that does not release (e.g. `docs:`).
+- Review and commit the files like any other change. Use a commit type outside your configured `patch-types` and `minor-types`.
 
 ## Single shared tag
 
@@ -44,8 +44,9 @@ git push origin orders-v1.2.3 core-v1.2.3
 
 The tag format follows [`tag-template`](/configuration/relwolf-yaml#tags-and-release-names).
 
-As an alternative, `bootstrap-sha: <last release commit>` ignores all history before that commit for packages without a tag.
-Packages that already have a tag are not affected.
+For packages without a stable tag, `bootstrap-sha` excludes history up to and including the specified commit
+from the bump calculation. It does not supply a version. Set `initial-version` per package if you need a
+specific first version. With Changesets, versions come from `package.json`.
 
 ## Check before merging
 

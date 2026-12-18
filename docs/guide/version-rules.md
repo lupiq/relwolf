@@ -1,6 +1,6 @@
 ---
-title: Version rules (Conventional Commits to SemVer)
-description: How relwolf maps Conventional Commits to SemVer bumps - feat, fix and breaking changes - including 0.x handling and the initial version.
+title: Version rules for Conventional Commits
+description: See which commits trigger a patch, minor or major release, how reverts work and what changes before version 1.0.0.
 ---
 
 # Version rules
@@ -17,7 +17,7 @@ changeset files decide the bump.
 
 ::: tip Customisable types
 The table shows the defaults. Use [`minor-types` and `patch-types`](/configuration/relwolf-yaml#commit-types) to change which
-commit types trigger a minor or patch release, e.g. `patch-types: [fix, build]`. Breaking changes always bump major.
+commit types trigger a minor or patch release, e.g. `patch-types: [fix, build]`. Breaking changes take precedence over both lists, subject to the 0.x rule below.
 :::
 
 - Before `1.0.0` a breaking change only bumps the minor version (`bump-minor-pre-major`, default `true`).
@@ -25,11 +25,14 @@ commit types trigger a minor or patch release, e.g. `patch-types: [fix, build]`.
   `initial-version` is set.
 - Tags are `v1.2.3` by default; the format is set by [`tag-template`](/configuration/relwolf-yaml#tags-and-release-names).
 - Only commits touching a package's path count for that package; `exclude-paths` can ignore further paths.
-- Reverted commits do not count: a `Revert "feat: Add search"` commit (or git's `This reverts commit <sha>` line) cancels the
-  original commit since the last release. If nothing else is releasable, an open release merge request is closed.
+- Reverted commits do not count: a commit with a header such as `Revert "feat: Add search"` cancels an earlier
+  commit in the same range. relwolf matches Git’s `This reverts commit <sha>` line first. Without it, relwolf
+  matches the nearest older commit with the quoted subject. A `revert:` header alone does not do this. If nothing else is releasable, an open release merge request is closed.
   Both commits are also left out of the changelog.
 
 ## Examples
+
+[Try these commit types](https://lupiq.io/#demo) in the Conventional Commits playground.
 
 | Last tag | Commits since                                                 | Next version | Why                         |
 | -------- | ------------------------------------------------------------- | ------------ | --------------------------- |

@@ -1,6 +1,6 @@
 ---
-title: relwolf configuration
-description: Configure relwolf with relwolf.yaml - options, monorepos, updaters for version files, the git-cliff changelog and Changesets.
+title: Configuration overview
+description: Find settings for release requests, version files, monorepos, changelogs, Changesets, AI release notes and notifications.
 ---
 
 # Configuration
@@ -15,5 +15,5 @@ secrets and CI context come from [environment variables](/reference/environment-
 - [Changelog (git-cliff)](/configuration/changelog): format of the changelog and release notes
 - [Changesets](/configuration/changesets): let Changesets decide versions and changelogs instead of Conventional
   Commits
-- [AI release notes](/configuration/ai-release-notes): optional AI generated release notes for every release
-- [Messages](/configuration/messages): notify Slack, Microsoft Teams or a webhook about new releases
+- [AI release notes](/configuration/ai-release-notes): optional AI-generated release notes for every release
+- [Messages](/configuration/messages): notify Slack, Microsoft Teams or a custom webhook when relwolf publishes a release

@@ -1,13 +1,12 @@
 ---
-title: Release automation for Gitea and Forgejo (Actions)
-description: Use relwolf with Gitea Actions or Forgejo Actions to open release pull requests from Conventional Commits, tag merged releases and publish releases on Gitea, Forgejo and Codeberg.
+title: Release automation with Gitea and Forgejo Actions
+description: Set up a runner, token and container job to publish releases on Gitea or Forgejo, including Codeberg.
 ---
 
 # Gitea and Forgejo
 
 relwolf works with [Gitea](https://about.gitea.com) and [Forgejo](https://forgejo.org) (including
-[Codeberg](https://codeberg.org)) through their **Actions**. Both are served by the same provider; only the name
-differs (`gitea` or `forgejo`).
+[Codeberg](https://codeberg.org)) through their **Actions**. Both are served by the same provider; relwolf selects the appropriate API options for each platform.
 
 The [`relwolf-setup` skill](/guide/ai-setup) can create the files of this guide for you.
 
@@ -19,10 +18,10 @@ The provider was developed against the OpenAPI specification and tested against 
 
 ## Supported versions
 
-| Platform | Versions                                                       |
-| -------- | -------------------------------------------------------------- |
-| Gitea    | 1.22 and newer (tested with 1.24, 1.25 and the latest release) |
-| Forgejo  | 11 and newer (tested with 11, 12, 15, 16 and 17)               |
+| Platform | Versions                                         |
+| -------- | ------------------------------------------------ |
+| Gitea    | 1.22 and newer (CI runs against 1.25 and latest) |
+| Forgejo  | 11 and newer (CI runs against 17)                |
 
 Gitea and Forgejo have no API to create a commit from a tree. relwolf therefore creates the release commit through the
 _change files_ endpoint. Recent versions can overwrite the release branch directly. On older ones relwolf deletes and
@@ -48,6 +47,9 @@ cannot create pull requests everywhere, and events created with it do not trigge
 
 ## 3. Add the workflow
 
+The Actions provider defaults to `main`. For a different release branch, change `on.push.branches` **and**
+set [`branch` in relwolf.yaml](/configuration/relwolf-yaml#options) to the same name.
+
 relwolf is not published as an action for Gitea and Forgejo. Run the [Docker image](/reference/docker-image) as the job
 container; it contains `git` and `relwolf` on the `PATH`.
 
@@ -55,7 +57,7 @@ container; it contains `git` and `relwolf` on the `PATH`.
 name: Release
 on:
   push:
-    branches: [main] # your default branch
+    branches: [main]
 concurrency:
   group: release
 jobs:
@@ -64,7 +66,7 @@ jobs:
     container:
       image: ghcr.io/lupiq/relwolf:0 # x-relwolf-major
     steps:
-      - uses: actions/checkout@v7 # Forgejo: use the full URL https://github.com/actions/checkout
+      - uses: https://github.com/actions/checkout@v7
         with:
           fetch-depth: 0 # relwolf needs the full history and all tags
       - run: relwolf
@@ -79,7 +81,8 @@ Actions of Gitea and Forgejo set the `GITHUB_*` variables as well as their own m
 `FORGEJO_ACTIONS`). relwolf checks these markers first, so it detects the right platform, the API URL and the
 repository by itself. Outside of Actions set `RELWOLF_PROVIDER` to `gitea` or `forgejo` and provide
 `GITHUB_API_URL` (e.g. `https://git.example.com/api/v1`), `GITHUB_REPOSITORY` (`owner/name`), `GITHUB_SERVER_URL` and
-`RELWOLF_TOKEN`.
+`RELWOLF_TOKEN`. Set `GITHUB_REF_TYPE=branch` and `GITHUB_REF_NAME` to the checked-out release branch
+as well, or the job will skip the release.
 
 ::: warning Where `uses:` is resolved
 Forgejo resolves short action names such as `actions/checkout` on its own server (`code.forgejo.org`), Gitea on
@@ -118,7 +121,7 @@ Add a `workflow_dispatch` trigger and pass `RELWOLF_RELEASE_AS` to the step, see
 
 ## What you will see
 
-With the default settings:
+For example, a patch after `v1.2.2` on `main` produces the following results.
 
 - A pull request `chore(release): Create release v1.2.3` from `relwolf/main`, labelled `relwolf: pending`.
-- After the merge: the tag `v1.2.3`, a release with the changelog entry and the label `relwolf: tagged`.
+- On the next run after merging, the tag `v1.2.3`, a release with the changelog entry and the label `relwolf: tagged`.

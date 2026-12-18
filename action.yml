@@ -1,5 +1,5 @@
 name: relwolf Release Bot
-description: Review-first release automation using Conventional Commits or Changesets. Create release pull requests and publish releases after merge.
+description: Automate GitHub releases with Conventional Commits or Changesets. Review the changelog and version updates in a pull request, then merge to release.
 author: lupiq
 branding:
   icon: tag

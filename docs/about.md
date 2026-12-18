@@ -1,11 +1,11 @@
 ---
 title: About lupiq
-description: relwolf is an open source release bot developed by lupiq. Learn who is behind it.
+description: Meet the team behind relwolf and try the interactive release playground.
 ---
 
-# About
+# About lupiq {#about}
 
-relwolf was developed by **lupiq**.
+We built relwolf to automate our own releases while keeping each version and changelog open for review.
 
 <p>
   <a href="https://lupiq.com" target="_blank" rel="noopener">
@@ -14,7 +14,9 @@ relwolf was developed by **lupiq**.
   </a>
 </p>
 
-<b>lupiq</b> is a Swiss software company specialized in full-stack web projects and agile coaching. Learn more under [lupiq.com](https://lupiq.com).
+[lupiq](https://lupiq.com) is a Swiss software company. We use relwolf to release this project and our
+[engineering playground](https://lupiq.io/). [Try the interactive demo](https://lupiq.io/#demo) to see
+how a second commit can change the version on an open request.
 
 relwolf is open source under the [MIT License](https://github.com/lupiq/relwolf/blob/main/LICENSE) and lives on [GitHub](https://github.com/lupiq/relwolf). It is inspired by Google's
 [release-please](https://github.com/googleapis/release-please).

@@ -34,7 +34,7 @@ changelogs of the other packages), `exclude-paths` (globs that never count, e.g.
 
 Per package `updaters: [{type: ..., path?, key?, query?, multi-match?, lockfiles?}]`, paths relative to the package. Types:
 `package-json`, `pom-xml`, `gradle`, `pyproject`, `cargo`, `dotnet`, `helm`, `json`, `yaml`, `toml`, `generic`.
-`json`, `yaml`, `toml` and `generic` require `path`; `json`, `yaml`, `toml` take either a dotted `key` or a JSONPath `query` (RFC 9535, for array elements or keys with dots; it must match exactly one string unless `multi-match: true`). `generic` replaces the
+`dotnet`, `json`, `yaml`, `toml` and `generic` require `path`; `json`, `yaml`, `toml` take either a dotted `key` or a JSONPath `query` (RFC 9535, for array elements or keys with dots; it must match exactly one string unless `multi-match: true`). `generic` replaces the
 version at a marker comment such as `# x-relwolf-version`. Files shared by several components (README, docs) go into
 the top-level `updaters` (type `generic`, path relative to the repository root) with `x-relwolf-version:<component>`
 markers. When adding a marker to a file (README, workflow, Dockerfile), add the marker comment in that file too.
@@ -42,14 +42,14 @@ See /configuration/updaters.
 
 ## 4. Versioning
 
-| Question                                | Key                              | Default               |
-| --------------------------------------- | -------------------------------- | --------------------- |
-| First version if no stable tag exists   | `initial-version` (per package)  | computed from `0.0.0` |
-| Ignore history before a commit          | `bootstrap-sha`                  | none                  |
-| Pre-release channel (`1.3.0-beta.1`)    | `prerelease` (global or package) | none                  |
-| Breaking changes bump minor while 0.x   | `bump-minor-pre-major`           | `false`               |
-| Commit types that release a patch/minor | `patch-types`, `minor-types`     | `[fix]`, `[feat]`     |
-| Branch to release from                  | `branch`                         | CI default branch     |
+| Question                                | Key                              | Default                                       |
+| --------------------------------------- | -------------------------------- | --------------------------------------------- |
+| First version if no stable tag exists   | `initial-version` (per package)  | computed from `0.0.0`                         |
+| Ignore history before a commit          | `bootstrap-sha`                  | none                                          |
+| Pre-release channel (`1.3.0-beta.1`)    | `prerelease` (global or package) | none                                          |
+| Breaking changes bump minor while 0.x   | `bump-minor-pre-major`           | `true`                                        |
+| Commit types that release a patch/minor | `patch-types`, `minor-types`     | `[fix]`, `[feat]`                             |
+| Branch to release from                  | `branch`                         | GitLab CI default branch or `main` on Actions |
 
 `patch-types: [fix, build, docs]` is common when dependency updates (`build(deps)`) should release. See /guide/version-rules
 and /guide/pre-releases.

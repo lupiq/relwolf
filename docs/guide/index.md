@@ -1,11 +1,11 @@
 ---
-title: relwolf guide
-description: Guides for setting up relwolf on GitLab CI, GitHub Actions, Gitea Actions or Forgejo Actions, understanding how it works, version rules, pre-releases and migrating existing changelogs.
+title: Setup and release guides
+description: Choose a CI platform, set up your first release and learn how to manage versions, pre-releases and existing changelogs.
 ---
 
 # Guide
 
-Everything you need to automate releases with relwolf.
+Start with your CI platform or [try the release workflow](https://lupiq.io/#demo) with sample commits.
 
 ## Set up
 

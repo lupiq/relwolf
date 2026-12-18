@@ -11,8 +11,7 @@ on:
 concurrency:
   group: release
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 jobs:
   relwolf:
     runs-on: ubuntu-latest
@@ -31,11 +30,11 @@ https://relwolf.lupiq.io/guide/github show a newer major.
 
 ## Token (ask which one)
 
-| Token                               | Use                                                                                                                                                                                               |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Personal access token (recommended) | Repository secret `RELWOLF_TOKEN`; fine-grained with contents and pull requests read/write                                                                                                        |
-| GitHub App                          | Not tied to a person; add the `actions/create-github-app-token` step, see below                                                                                                                   |
-| Built-in `GITHUB_TOKEN`             | `token: ${{ secrets.GITHUB_TOKEN }}`; needs _Allow GitHub Actions to create and approve pull requests_; CI does not run on the release pull request and tag pushes do not trigger other workflows |
+| Token                               | Use                                                                                                                                                                                                                                                                     |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Personal access token (recommended) | Repository secret `RELWOLF_TOKEN`; fine-grained with contents and pull requests read/write                                                                                                                                                                              |
+| GitHub App                          | Not tied to a person; add the `actions/create-github-app-token` step, see below                                                                                                                                                                                         |
+| Built-in `GITHUB_TOKEN`             | `token: ${{ secrets.GITHUB_TOKEN }}`; set `contents: write` and `pull-requests: write` in the workflow and enable _Allow GitHub Actions to create and approve pull requests_; pull request workflows can require approval and tag pushes do not trigger other workflows |
 
 GitHub App step (before relwolf):
 

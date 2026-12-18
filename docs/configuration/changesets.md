@@ -1,13 +1,13 @@
 ---
-title: Changesets
-description: Use Changesets instead of Conventional Commits with relwolf - changesets decides versions and changelogs, relwolf opens the release merge request, tags and releases.
+title: Releasing with Changesets
+description: Use changeset files to version JavaScript packages and update changelogs. Learn how relwolf handles workspace tags, private packages and pre-releases.
 ---
 
 # Changesets
 
 By default relwolf derives versions and changelogs from [Conventional Commits](/guide/version-rules). Repositories
 that use [Changesets](https://changesets.dev) can switch to it instead: changesets decides the versions and writes the
-changelogs; relwolf keeps doing the rest, i.e. the release merge request, tags and releases on GitLab and GitHub.
+changelogs. relwolf manages the release request, tags and releases on GitHub, GitLab, Gitea and Forgejo.
 
 ```yaml [relwolf.yaml]
 strategy: changesets
@@ -72,8 +72,7 @@ npx @changesets/cli pre enter beta   # commit .changeset/pre.json
 npx @changesets/cli pre exit         # commit the change for the stable release
 ```
 
-In pre mode, the release merge request contains versions like `1.1.0-beta.0`, and the releases are marked as
-pre-releases. Changesets keeps the consumed changesets in `.changeset/pre/` until the pre mode ends.
+In pre mode, the release merge request contains versions like `1.1.0-beta.0`, and platforms with a pre-release flag set it. Changesets keeps the consumed changesets in `.changeset/pre/` until the pre mode ends.
 
 ## Changelog generators
 
@@ -95,14 +94,16 @@ Changesets does not format the files in relwolf; its `format` setting is ignored
 
 `relwolf.yaml` keeps the options for the release merge request and releases: `branch`, `branch-prefix`, `labels`,
 `draft`, `assignees`, `reviewers`, `pull-request-title`, `pull-request-body`, `release-commit-message`,
-`release-name`, `release-emoji` (release title only), `http-timeout`, `pre-commit-script`, `pre-commit-script-tokens`
-and the top-level `updaters`.
+`release-name`, `release-emoji` (release title only), `http-timeout`, `pre-commit-script`, `pre-commit-script-tokens`,
+[messages](/configuration/messages) with release or changelog content, and the top-level `updaters`.
 
 Changesets decides everything else. These options are rejected with `strategy: changesets`:
 
 `packages`, `tag-template`, `prerelease`, `bump-minor-pre-major`, `patch-types`, `minor-types`, `exclude-paths`,
 `bootstrap-sha`, `linked-versions`, `linked-tags`, `separate-pull-requests`, `cliff-config`, `rewrite-changelog`,
 `changelog-links`, `changelog-links-text`, `no-changes-text`.
+
+AI release notes and the corresponding `ai-*` message sources are unavailable with Changesets.
 
 [`RELWOLF_RELEASE_AS`](/guide/release-as) is not supported either; add a changeset with the bump you want instead.
 
@@ -130,7 +131,7 @@ Changesets does not touch lockfiles. If a workspace package depends on another o
 
 ## Migrating from changesets/action
 
-- Replace the `changesets/action` job with the relwolf job of the [GitHub](/guide/github) or [GitLab](/guide/gitlab)
+- Replace the `changesets/action` job with the relwolf job of the [GitHub](/guide/github), [GitLab](/guide/gitlab) or [Gitea and Forgejo](/guide/gitea)
   guide and add `strategy: changesets` to `relwolf.yaml`.
 - Keep `.changeset/` as it is. Pending changesets end up in the first release merge request of relwolf.
 - relwolf does not publish to npm. Publish in a job on the tags it creates, for example with

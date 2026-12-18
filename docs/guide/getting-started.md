@@ -1,31 +1,16 @@
 ---
-title: Getting started with relwolf
-description: Automate releases from Conventional Commits. relwolf opens a release merge request with changelog and version bump, then tags and publishes on merge.
+title: Getting started
+description: Set up a CI job for GitHub, GitLab, Gitea or Forgejo, review your first version bump and verify the release after merging.
 ---
 
 # Getting started
 
-relwolf follows the workflow of Google's [release-please](https://github.com/googleapis/release-please):
+relwolf runs as a single CI job. It proposes a version and changelog in a **release request**.
+You review it in your usual pull request or merge request view. After you merge, the next run tags the
+merge commit and publishes the release.
 
-1. On every push to the default branch, relwolf reads the
-   [Conventional Commits](https://www.conventionalcommits.org/) since the last release and determines the next
-   [SemVer](https://semver.org/) version.
-2. It opens (or updates) a **release merge request** from the branch `relwolf/<branch>` (for example `relwolf/main`)
-   into the default branch. It contains the updated changelog and the new version in your project files.
-3. When that merge request is merged, relwolf **tags** the resulting commit on the default branch (`v1.2.3`) and creates
-   a **release** whose description is the changelog entry.
-
-relwolf runs once per job (no daemon, no webhooks) and is shipped as a Docker image, so it can be used directly as the
-`image:` of a GitLab CI job, as the container of a Gitea or Forgejo Actions job, or through the GitHub Action.
-
-Prefer to describe changes in changeset files instead of commit messages? With
-[`strategy: changesets`](/configuration/changesets), [Changesets](https://changesets.dev) decides versions and
-changelogs, and relwolf takes care of the release merge request, tags and releases.
-
-::: tip Set up with your AI agent
-The [`relwolf-setup` skill](/guide/ai-setup) analyzes your repository (single project or monorepo), asks for your
-preferences and creates `relwolf.yaml` and the CI job for you.
-:::
+[Try the playground](https://lupiq.io/#demo) to see how `fix:` and `feat:` change the proposed version
+without connecting a repository.
 
 ## Choose your platform
 
@@ -46,8 +31,21 @@ See [GitHub vs. GitLab vs. Gitea and Forgejo](/reference/github-vs-gitlab) for a
 - Commits following [Conventional Commits](https://www.conventionalcommits.org/) (not needed with
   [Changesets](/configuration/changesets)).
 
+## Your first release
+
+1. Follow the setup guide for your platform. Alternatively, the [setup skill](/guide/ai-setup) can propose
+   the files for you. You still need to configure the token and merge settings.
+2. Choose the release branch. GitLab defaults to `CI_DEFAULT_BRANCH`. GitHub, Gitea and Forgejo default
+   to `main`. For a different branch, update the CI trigger and set `branch` in `relwolf.yaml`.
+3. Check your [existing tags](/guide/migrating) before the first run. Without a matching tag, relwolf
+   considers the whole eligible history. The default strategy writes `CHANGELOG.md`. Configure
+   [updaters](/configuration/updaters) to change version files too.
+4. Push a releasable change. In a fresh project, a single `feat: Add search` proposes `v0.1.0` with
+   the defaults. If you use [Changesets](/configuration/changesets), commit a changeset instead.
+5. Review the diff and release notes. Squash-merge the request, then check the next CI log, the new tag
+   and the release on your platform. If anything is missing, see [Troubleshooting](/reference/troubleshooting).
+
 ## Next steps
 
-- Set up the [GitLab](/guide/gitlab) or [GitHub](/guide/github) job.
 - Learn [how it works](/guide/how-it-works) and which [commits bump what](/guide/version-rules).
 - Add a [relwolf.yaml](/configuration/relwolf-yaml) to update version files such as `package.json` or `pom.xml`.

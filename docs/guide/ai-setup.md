@@ -1,22 +1,22 @@
 ---
-title: Set up relwolf with an AI agent
-description: Let your AI coding agent (GitHub Copilot, Claude Code, Codex, Cursor) analyze your repository and set up relwolf - relwolf.yaml, CI job and commit linting - with the relwolf-setup skill.
+title: Set up releases with an AI agent
+description: Install the relwolf-setup skill to inspect your repository and propose a CI job, relwolf.yaml and commit linting for review.
 ---
 
 # Set up with AI
 
 The **`relwolf-setup`** [agent skill](https://agentskills.io) lets your AI coding agent set up relwolf for you. It works
-with every agent that supports the `SKILL.md` standard, for example GitHub Copilot, Claude Code, Codex and Cursor.
+with agents that support the `SKILL.md` standard, for example GitHub Copilot, Claude Code, Codex and Cursor.
 
 The skill
 
-1. **analyzes** your repository: GitHub, GitLab, Gitea or Forgejo, single project or monorepo, packages, version files, existing
+1. **analyses** your repository: GitHub, GitLab, Gitea or Forgejo, single project or monorepo, packages, version files, existing
    release tooling, tags, commit history, CI and commit linting,
 2. **asks** you whether you want a **minimal** setup (strategy, packages, version files, CI job and token; everything
    else keeps the defaults) or a **full** one, and then about the features: strategy (Conventional Commits or Changesets), monorepo mode, updaters, versions,
    changelog, release request, [AI release notes](/configuration/ai-release-notes), [messages](/configuration/messages),
    the CI job and commit linting,
-3. **shows a summary** of every file it will create or change, and only writes after you confirmed it,
+3. **shows a summary** of every file it will create or change, and only writes after you confirm it,
 4. **hands over a checklist** of the manual steps: token, repository settings and secrets.
 
 It never commits or pushes, and it never writes secrets into files.
@@ -53,10 +53,9 @@ and the files it links to in the references folder next to it, and follow it ste
 
 ## What to expect
 
-- The agent only reads your repository until you confirmed the summary.
+- The agent only reads your repository until you confirm the summary.
 - You answer a handful of questions with a recommended default each; skip anything you do not need.
-- Afterwards you review the changes with `git diff`, commit them yourself and complete the manual steps (create the
-  `RELWOLF_TOKEN`, set squash merging).
+- Afterwards you review the changes with `git diff`, commit them yourself and complete the manual steps (provide an access token and enable squash merging).
 
 ::: tip Check the result
 AI agents make mistakes. Review the generated `relwolf.yaml` against the

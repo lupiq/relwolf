@@ -17,7 +17,7 @@ jobs:
     container:
       image: ghcr.io/lupiq/relwolf:0 # x-relwolf-major
     steps:
-      - uses: actions/checkout@v7 # Forgejo: use the full URL https://github.com/actions/checkout
+      - uses: https://github.com/actions/checkout@v7
         with:
           fetch-depth: 0 # relwolf needs the full history and all tags
       - run: relwolf
@@ -30,7 +30,8 @@ jobs:
   found.
 - Keep `:0 # x-relwolf-major` as written unless https://relwolf.lupiq.io/guide/gitea shows a newer major.
 - The platform, API URL and repository are detected from the Actions environment. Outside of Actions set
-  `RELWOLF_PROVIDER` (`gitea` or `forgejo`), `GITHUB_API_URL`, `GITHUB_REPOSITORY`, `GITHUB_SERVER_URL`.
+  `RELWOLF_PROVIDER` (`gitea` or `forgejo`), `GITHUB_API_URL`, `GITHUB_REPOSITORY`, `GITHUB_SERVER_URL`,
+  `GITHUB_REF_TYPE=branch` and `GITHUB_REF_NAME` alongside `RELWOLF_TOKEN`.
 - Optional secrets go into the `env:` of the step: `COPILOT_GITHUB_TOKEN`, `RELWOLF_AI_API_KEY`,
   `RELWOLF_MESSAGE_WEBHOOK_URL`, `RELWOLF_RELEASE_AS` (add a `workflow_dispatch` trigger for forcing a version).
 - A `pre-commit-script` runs in the same image (Node, npm, git, POSIX shell); other tools must be installed in an

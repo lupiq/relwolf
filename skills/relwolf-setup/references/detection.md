@@ -9,7 +9,7 @@ Use read-only commands and file reads only.
   or Gitea. If unclear, check for `.github/` vs. `.gitlab-ci.yml` vs. `.gitea/`/`.forgejo/`, and ask (also whether
   Gitea or Forgejo).
 - Default branch: `git symbolic-ref --short refs/remotes/origin/HEAD`, else `main`/`master`. Set `branch` in
-  `relwolf.yaml` only if it is not the CI default branch.
+  `relwolf.yaml` when releasing from a branch other than `main` on Actions or other than `CI_DEFAULT_BRANCH` on GitLab. Match the CI trigger.
 
 ## History
 

@@ -1,6 +1,6 @@
 ---
 title: Monorepo releases
-description: Release multiple packages independently from one repository with relwolf, each with its own version, tags, changelog and release merge request.
+description: Choose independent or linked versions, share tags and releases, or open separate release requests for packages in a monorepo.
 ---
 
 # Monorepos
@@ -28,6 +28,8 @@ packages:
 
 ## Choosing a setup
 
+These options apply to Conventional Commits. With [Changesets](/configuration/changesets), configure the workspace in `.changeset/config.json`.
+
 | Goal                                    | Options                                        |
 | --------------------------------------- | ---------------------------------------------- |
 | Independent versions, one request       | default                                        |
@@ -46,6 +48,11 @@ component, a bare version is an error.
 changes are released as well. Alternatively list groups of package paths:
 
 ```yaml [relwolf.yaml]
+packages:
+  services/api:
+    component: api
+  services/web:
+    component: web
 linked-versions:
   - [services/api, services/web]
 ```

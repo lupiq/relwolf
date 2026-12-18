@@ -1,13 +1,15 @@
 ---
-title: relwolf logos and avatars
-description: Download the relwolf logo and avatar images for GitLab and GitHub bot users and GitHub Apps.
+title: Logos and bot avatars
+description: Download the relwolf SVG logo and PNG avatars for bot accounts and GitHub Apps.
 ---
 
 # Logos
 
+Use these assets to identify a relwolf bot on your team. Choose the square image for a GitHub App.
+
 ## Bot avatar
 
-For a GitLab or GitHub bot user, use the relwolf avatar: [relwolf-avatar.png](/relwolf-avatar.png) (512 × 512 px,
+For a bot account, download [relwolf-avatar.png](/relwolf-avatar.png) (512 × 512 px,
 rounded corners).
 
 <img src="/relwolf-avatar.png" alt="relwolf avatar" width="160" />
@@ -23,4 +25,4 @@ Set the _Badge background color_ of the app to the same color as the avatar back
 
 ## Logo
 
-The logo is also available as a [SVG](/logo.svg).
+The logo is also available as an [SVG](/logo.svg).

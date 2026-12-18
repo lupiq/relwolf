@@ -1,6 +1,6 @@
 ---
-title: Controlling the next version (release-as)
-description: Force the next release version, for example 1.0.0, with RELWOLF_RELEASE_AS - without empty commits or special commit message markers.
+title: Override the next version
+description: Set or clear a version request with RELWOLF_RELEASE_AS. Target one component or several packages in a monorepo.
 ---
 
 # Controlling the next version
@@ -23,6 +23,9 @@ Variable: RELWOLF_RELEASE_AS = 1.0.0
 ```
 
 :::
+
+On Gitea and Forgejo, set `RELWOLF_RELEASE_AS` in the environment of the `relwolf` step.
+With [Changesets](/configuration/changesets), add a changeset instead. relwolf rejects non-empty version overrides in that strategy.
 
 ## Syntax
 
@@ -54,4 +57,4 @@ Variable: RELWOLF_RELEASE_AS = 1.0.0
 2. Run the pipeline / workflow with `RELWOLF_RELEASE_AS=1.0.0`.
 3. relwolf opens `chore(release): Create release v1.0.0`. The merge request description notes that the version was set
    manually.
-4. Merge it. The tag `v1.0.0` and the release are created.
+4. Merge it. The next run creates the tag `v1.0.0` and publishes the release.

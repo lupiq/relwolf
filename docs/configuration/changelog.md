@@ -1,13 +1,12 @@
 ---
-title: Changelog with git-cliff
-description: Control the format of your release changelog with a cliff.toml. relwolf generates changelogs with git-cliff from Conventional Commits.
+title: Changelog templates with git-cliff
+description: Customise changelog sections, group commits by scope, link package changelogs and regenerate entries after a template change.
 ---
 
 # Changelog (git-cliff)
 
 relwolf delegates all changelog formatting to [git-cliff](https://git-cliff.org/) (bundled via npm). Put a `cliff.toml`
-into your repository to control groups, templates, header and footer. Which commit types appear in the changelog is
-purely git-cliff configuration. With [`strategy: changesets`](/configuration/changesets#changelog-generators),
+into your repository to control groups, templates, header and footer. The git-cliff template controls which commits appear. The [version rules](/guide/version-rules) separately determine which commits trigger a release. With [`strategy: changesets`](/configuration/changesets#changelog-generators),
 changesets writes the changelogs instead and this page does not apply.
 
 - relwolf passes the file with `--config` when you set `cliff-config`; otherwise git-cliff finds `cliff.toml` in the
@@ -24,7 +23,7 @@ changesets writes the changelogs instead and this page does not apply.
   server URL as `GITEA_API_URL`). Variables you set yourself take
   precedence. The token is only used when your `cliff.toml` uses the integration.
 - Use `RELWOLF_GIT_CLIFF` to run your own git-cliff executable instead of the bundled one.
-- **Release emoji**: relwolf passes the emoji of the release title (see `release-emoji`, also if you add one by hand
+- **Release emoji**: relwolf passes the emoji from the release title (see `release-emoji`, also if you add one by hand
   in the release request) as `RELWOLF_RELEASE_EMOJI` to git-cliff; it is empty without one. Use it in your `cliff.toml`,
   e.g. <code v-pre>{{ get_env(name="RELWOLF_RELEASE_EMOJI", default="") }}</code>. Only the new release gets it: entries that were
   already released (also when [rewriting](#rewrite-the-whole-changelog)) are rendered without an emoji.

@@ -12,6 +12,7 @@ const config: Config = {
   trailingComma: 'all',
   useTabs: false,
   plugins: ['prettier-plugin-organize-imports'],
+  overrides: [{files: '*.vue', options: {plugins: []}}],
 };
 
 export default config;

@@ -1,9 +1,12 @@
 ---
 title: Contributing
-description: How to set up the relwolf repository, run tests and linters, and contribute to the release bot for GitLab and GitHub.
+description: Install the project toolchain, run checks, build the VitePress site and learn how relwolf handles dependency updates.
 ---
 
 # Contributing
+
+Use the Node.js version in [`.node-version`](https://github.com/lupiq/relwolf/blob/main/.node-version)
+and the pnpm version in `package.json`. Run these commands from the repository root.
 
 ```sh
 pnpm install
@@ -11,14 +14,15 @@ pnpm typecheck
 pnpm lint           # ESLint + typescript-eslint (strict, type-checked)
 pnpm format:check   # Prettier (use `pnpm format` to fix)
 pnpm test           # unit + integration tests (real git repositories and git-cliff)
-pnpm schema         # regenerate docs/public/schema.json after changing the config schema (src/config.ts)
 pnpm build
 pnpm docs:dev       # this documentation, with live reload
 pnpm docs:build
 ```
 
-Git hooks (Husky, installed by `pnpm install`): `pre-commit` runs lint-staged (Prettier on staged files) and
-`pnpm lint`; `commit-msg` runs commitlint (Conventional Commits, subject must start with a capital letter).
+Run `pnpm schema` after changing the configuration schema in `src/config.ts`. It rewrites `docs/public/schema.json`.
+The optional [end-to-end tests](https://github.com/lupiq/relwolf/tree/main/e2e) use dedicated sandbox repositories.
+
+Husky runs lint-staged before a commit and checks the message with commitlint. Start the subject with a capital letter.
 
 See also [CONTRIBUTING.md](https://github.com/lupiq/relwolf/blob/main/CONTRIBUTING.md) and the
 [security policy](https://github.com/lupiq/relwolf/blob/main/SECURITY.md).

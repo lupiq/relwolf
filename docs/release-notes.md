@@ -1,6 +1,6 @@
 ---
 title: Release notes
-description: Developer-focused release summaries of relwolf.
+description: Read developer summaries of new relwolf features, behaviour changes and fixes by version.
 editLink: false
 pageClass: changelog-page
 ---

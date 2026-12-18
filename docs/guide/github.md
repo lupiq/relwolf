@@ -1,6 +1,6 @@
 ---
-title: Release automation for GitHub (Action)
-description: Use the relwolf GitHub Action to open release pull requests from Conventional Commits, tag merged releases and publish GitHub releases.
+title: Release automation with GitHub Actions
+description: Configure a GitHub App or token, add the relwolf Action and publish GitHub releases from merged pull requests.
 ---
 
 # GitHub
@@ -13,13 +13,19 @@ The [`relwolf-setup` skill](/guide/ai-setup) can create the files of this guide 
 
 ## 1. Create a token
 
-Store a token as the repository secret **`RELWOLF_TOKEN`**.
+The example uses a fine-grained personal access token stored in the repository secret **`RELWOLF_TOKEN`**.
+You can also generate an installation token during the job or use the built-in token.
 
 | Token                   | Permissions                                                                                                                          | Notes                                                                                        |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
 | Personal access token   | _contents_ and _pull requests_ write                                                                                                 | Recommended: CI runs on the release pull request and the tag push triggers other workflows   |
 | GitHub App token        | _Contents_ and _Pull requests_ read and write                                                                                        | Like a personal access token, but not tied to a person, see [below](#alternative-github-app) |
-| Built-in `GITHUB_TOKEN` | `contents: write`, `pull-requests: write`, and _Allow GitHub Actions to create and approve pull requests_ in the repository settings | Events created with it do not trigger other workflows                                        |
+| Built-in `GITHUB_TOKEN` | `contents: write`, `pull-requests: write`, and _Allow GitHub Actions to create and approve pull requests_ in the repository settings | Pull request workflows can require approval. Tag pushes do not trigger workflows.            |
+
+For the built-in token, pass <code v-pre>${{ secrets.GITHUB_TOKEN }}</code> as the action’s `token` input and grant both
+write permissions in the workflow. GitHub requires approval for workflow runs triggered by opening, updating
+or reopening a pull request with this token. Use an App or personal token for automatic checks and downstream
+tag workflows. See [GitHub’s event rules](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
 
 ### Alternative: GitHub App
 
@@ -59,16 +65,18 @@ Then generate a token in the workflow with
 
 ## 3. Add the workflow
 
+The Actions provider defaults to `main`. For a different release branch, change `on.push.branches` **and**
+set [`branch` in relwolf.yaml](/configuration/relwolf-yaml#options) to the same name.
+
 ```yaml [.github/workflows/release.yml]
 name: Release
 on:
   push:
-    branches: [main] # your default branch
+    branches: [main]
 concurrency:
   group: release
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 jobs:
   relwolf:
     runs-on: ubuntu-latest # Linux runners only (Docker container action)
@@ -115,6 +123,8 @@ For `provider: openai` or `anthropic` pass `RELWOLF_AI_API_KEY` the same way.
 
 ## Forcing a version
 
+Add a manual trigger to the workflow above and pass the new input to the action.
+
 ```yaml
 on:
   push:
@@ -125,18 +135,28 @@ on:
         description: 'Force the next version, e.g. 1.0.0 ("auto" removes a request)'
         required: false
         default: ''
-# ...
-- uses: lupiq/relwolf@v0 # x-relwolf-major
-  with:
-    token: ${{ secrets.RELWOLF_TOKEN }}
-    release-as: ${{ inputs.release-as }}
+concurrency:
+  group: release
+permissions:
+  contents: read
+jobs:
+  relwolf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: lupiq/relwolf@v0 # x-relwolf-major
+        with:
+          token: ${{ secrets.RELWOLF_TOKEN }}
+          release-as: ${{ inputs.release-as }}
 ```
 
 Then start the workflow from the _Actions_ tab, or with `gh workflow run release.yml -f release-as=1.0.0`.
 
 ## What you will see
 
-With the default settings:
+For example, a patch after `v1.2.2` on `main` produces the following results.
 
 - A pull request `chore(release): Create release v1.2.3` from `relwolf/main`, labelled `relwolf: pending`.
-- After the merge: the tag `v1.2.3`, a GitHub release with the changelog entry and the label `relwolf: tagged`.
+- On the next run after merging, the tag `v1.2.3`, a GitHub release with the changelog entry and the label `relwolf: tagged`.

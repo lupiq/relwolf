@@ -4,7 +4,7 @@ import packageJson from '../../package.json' with {type: 'json'};
 const hostname = 'https://relwolf.lupiq.io';
 const releaseVersion = `v${packageJson.version}`;
 const siteDescription =
-  'Automate your releases with Conventional Commits. Review every change before it ships. Release bot for GitLab, GitHub, Gitea and Forgejo.';
+  'Automate releases with Conventional Commits or Changesets. Review version bumps and changelogs before publishing on GitHub, GitLab, Gitea or Forgejo.';
 
 export default defineConfig({
   title: 'relwolf',
@@ -20,7 +20,11 @@ export default defineConfig({
       const fence = md.renderer.rules.fence!;
       md.renderer.rules.fence = (tokens, idx, options, env, self) => {
         const token = tokens[idx]!;
-        if (env.relativePath !== 'configuration/updaters.md') {
+        if (
+          !['configuration/updaters.md', 'guide/recipes.md'].includes(
+            env.relativePath,
+          )
+        ) {
           token.content = token.content.replace(
             /[ \t]+(?:#|\/\/) x-relwolf-(?:version|minor|major)[ \t]*$/gm,
             '',
@@ -65,7 +69,7 @@ export default defineConfig({
       {rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg', sizes: 'any'},
     ],
     ['link', {rel: 'apple-touch-icon', href: '/apple-touch-icon.png'}],
-    ['meta', {name: 'theme-color', content: '#3a2e5e'}],
+    ['meta', {name: 'theme-color', content: '#090810'}],
     ['meta', {property: 'og:type', content: 'website'}],
     ['meta', {property: 'og:site_name', content: 'relwolf'}],
     ['meta', {property: 'og:image', content: `${hostname}/og-image.png`}],
@@ -75,7 +79,7 @@ export default defineConfig({
       'meta',
       {
         property: 'og:image:alt',
-        content: 'relwolf - Releases, without the release hassle.',
+        content: 'relwolf – Automate releases. Keep control.',
       },
     ],
     ['meta', {name: 'twitter:card', content: 'summary_large_image'}],
@@ -86,7 +90,10 @@ export default defineConfig({
       .replace(/(^|\/)index\.md$/, '$1')
       .replace(/\.md$/, '');
     const url = `${hostname}/${path}`;
-    const title = pageData.frontmatter.title ?? pageData.title;
+    const title =
+      pageData.frontmatter.titleTemplate === false
+        ? pageData.title
+        : `${pageData.title} | relwolf`;
     const description = pageData.frontmatter.description ?? siteDescription;
     const head: [string, Record<string, string>, string?][] = [
       ['link', {rel: 'canonical', href: url}],
@@ -102,20 +109,42 @@ export default defineConfig({
         {type: 'application/ld+json'},
         JSON.stringify({
           '@context': 'https://schema.org',
-          '@type': 'SoftwareApplication',
-          'name': 'relwolf',
-          description,
-          url,
-          'image': `${hostname}/og-image.png`,
-          'applicationCategory': 'DeveloperApplication',
-          'operatingSystem': 'Linux',
-          'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
-          'codeRepository': 'https://github.com/lupiq/relwolf',
-          'author': {
-            '@type': 'Organization',
-            'name': 'lupiq',
-            'url': 'https://lupiq.com',
-          },
+          '@graph': [
+            {
+              '@type': 'WebSite',
+              'name': 'relwolf',
+              url,
+              description,
+              'publisher': {'@id': 'https://lupiq.com/#organization'},
+            },
+            {
+              '@type': 'Organization',
+              '@id': 'https://lupiq.com/#organization',
+              'name': 'lupiq',
+              'url': 'https://lupiq.com',
+            },
+            {
+              '@type': 'SoftwareApplication',
+              '@id': `${url}#app`,
+              'name': 'relwolf',
+              url,
+              description,
+              'image': `${hostname}/og-image.png`,
+              'softwareVersion': packageJson.version,
+              'applicationCategory': 'DeveloperApplication',
+              'operatingSystem': 'Linux',
+              'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'},
+              'author': {'@id': 'https://lupiq.com/#organization'},
+            },
+            {
+              '@type': 'SoftwareSourceCode',
+              'name': 'relwolf',
+              'codeRepository': 'https://github.com/lupiq/relwolf',
+              'programmingLanguage': 'TypeScript',
+              'license': 'https://github.com/lupiq/relwolf/blob/main/LICENSE',
+              'targetProduct': {'@id': `${url}#app`},
+            },
+          ],
         }),
       ]);
     }
@@ -183,7 +212,7 @@ export default defineConfig({
         link: '/reference/',
         items: [
           {
-            text: 'GitHub vs. GitLab vs. Gitea',
+            text: 'Platform comparison',
             link: '/reference/github-vs-gitlab',
           },
           {

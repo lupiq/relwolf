@@ -1,6 +1,6 @@
 ---
-title: relwolf recipes
-description: Copy-and-paste relwolf.yaml examples for Node.js, Maven, Gradle, Python, Rust, .NET, Helm, Go and floating tags such as @v1.
+title: Configuration recipes by ecosystem
+description: Copy relwolf.yaml examples for Node.js, Maven, Gradle, Python, Rust, .NET and Helm. Learn when a Git tag alone is enough.
 ---
 
 # Recipes
@@ -34,7 +34,7 @@ packages:
 
 ## Java or Kotlin (Gradle)
 
-Updates `version` in `build.gradle`. Point `path` at another file for the Kotlin DSL or a `gradle.properties` file.
+This example updates `version` in `gradle.properties`. Omit `path` for `build.gradle` or set it to `build.gradle.kts` for Kotlin DSL.
 
 ```yaml [relwolf.yaml]
 packages:
