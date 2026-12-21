@@ -1,5 +1,29 @@
 # Release Notes
 
+## 🌞 [0.21.1](https://github.com/lupiq/relwolf/releases/tag/v0.21.1) - 2026-12-21
+
+- **Docs and README overhaul:** The release is almost entirely documentation. The README is now a shorter quick start for GitHub, GitLab, Gitea and Forgejo. Many docs pages were rewritten, and the landing page is now a custom `Home` component with a link to an interactive playground.
+
+- **Corrected or clarified behavior in the docs:**
+  - **Reverts:** A `Revert "feat: …"` commit cancels an earlier commit in the same range. relwolf matches Git's `This reverts commit <sha>` line first, then the nearest older commit with the quoted subject. A `revert:` header alone does not cancel anything.
+  - **Breaking changes:** They take precedence over `patch-types` and `minor-types`. The default bump is minor before 1.0.0 and major afterwards. A malformed header cannot trigger a bump, even with a `BREAKING CHANGE:` footer.
+  - **`bootstrap-sha`:** It only excludes history from the bump calculation while a package has no stable tag. It does not supply a version, so use `initial-version` for that.
+  - **Pre-releases:** GitHub, Gitea and Forgejo flag them as pre-releases. GitLab has no such flag.
+  - **Pre-commit script:** Only the relwolf, GitHub, GitLab and Gitea tokens are removed from its environment by default. `CI_JOB_TOKEN`, AI keys and webhook URLs remain available, so run only trusted scripts. With Conventional Commits, deleting or renaming files aborts the run, while Changesets can delete consumed changesets.
+  - **Messages:** A failed message is not resent on retry, because a retry skips existing releases.
+  - **Updaters:** YAML `query` updates may change whitespace when the document is rewritten. The docs now present JSONPath queries as supported for JSON, YAML and TOML.
+
+- **Platform guidance:**
+  - **GitHub:** The example workflow now uses `permissions: contents: read` with a personal access token or App token. The built-in `GITHUB_TOKEN` needs write permissions and triggers approval requirements.
+  - **Gitea and Forgejo:** The workflow uses the full `https://github.com/actions/checkout@v7` URL. Running outside Actions requires `GITHUB_REF_TYPE=branch` and `GITHUB_REF_NAME`, or the job skips the release.
+  - **Custom release branch:** If you set `branch` in `relwolf.yaml`, you must also change the CI trigger to match.
+
+- **Changesets and AI release notes:**
+  - **Changesets:** AI release notes and the `ai-*` message sources are unavailable with this strategy. `RELWOLF_RELEASE_AS` is rejected for non-empty values.
+  - **AI release notes examples:** Examples now include an explicit output such as `release: true`, because at least one output must be enabled.
+
+- **Dependencies:** The Docker image now uses Node 26.15.0, pnpm 12.30.1 and Copilot CLI 1.0.129 for the default `copilot-cli` AI provider.
+
 ## 🌵 [0.21.0](https://github.com/lupiq/relwolf/releases/tag/v0.21.0) - 2026-12-11
 
 - **JSONPath queries for updaters**: The `json`, `yaml` and `toml` updaters now accept a `query` option instead of `key`. It takes a [JSONPath (RFC 9535)](https://www.rfc-editor.org/rfc/rfc9535) expression.

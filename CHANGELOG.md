@@ -2,6 +2,28 @@
 
 <!-- git-cliff: end of header -->
 
+## 🌞 [0.21.1](https://github.com/lupiq/relwolf/releases/tag/v0.21.1) - 2026-12-21
+
+[See changes](https://github.com/lupiq/relwolf/compare/v0.21.0...v0.21.1)
+
+### 📚 Documentation
+
+- Update comparison, recipes and README for JSONPath queries ([e03d7b6](https://github.com/lupiq/relwolf/commit/e03d7b6fc3b9e09b4429463b608950850e818e5c))
+- Redesign the relwolf site and simplify the developer quick start ([8670ee6](https://github.com/lupiq/relwolf/commit/8670ee65fdc26e785b47b1ac0a171ad143581d92))
+- **site**: Add breadcrumbs and improve release guides and homepage links ([b0dfe57](https://github.com/lupiq/relwolf/commit/b0dfe577e8b3b1e2b185604b87579b381edeee85))
+
+### 📦 Build
+
+- **deps**
+  - Update dependency json-p3 to v3.1.0 (#82) ([55530b7](https://github.com/lupiq/relwolf/commit/55530b79d6250e0ef2c74971784bdabdf5c3f887))
+  - Update dependency @decimalturn/toml-patch to v3.3.6 (#86) ([0ce84a1](https://github.com/lupiq/relwolf/commit/0ce84a11777cabac9e24aa0da8b5a61e627d16ac))
+
+### 👷 CI
+
+- **e2e**: Run AI release notes scenarios only on manual runs ([1ccc986](https://github.com/lupiq/relwolf/commit/1ccc986f6baab3c690024f81cd52b1bdd60f33a4))
+
+---
+
 ## 🌵 [0.21.0](https://github.com/lupiq/relwolf/releases/tag/v0.21.0) - 2026-12-11
 
 [See changes](https://github.com/lupiq/relwolf/compare/v0.20.0...v0.21.0)
