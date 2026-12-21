@@ -3,9 +3,14 @@ title: Release automation with GitLab CI
 description: Create a GitLab token, configure squash merging and run relwolf on GitLab.com or a self-managed instance.
 ---
 
-# GitLab
+# Automate releases with GitLab CI {#gitlab}
 
-Run relwolf as a Docker job on GitLab.com or a self-managed instance.
+Add a Docker job to `.gitlab-ci.yml` to calculate the next [semantic version](/guide/version-rules) from
+Conventional Commits. Review the changelog in a merge request. After you squash-merge it, the next pipeline
+creates the tag and GitLab release. The same job runs on GitLab.com and self-managed GitLab.
+
+If you’ve used release-please on GitHub, [compare the two workflows](/guide/comparison) before choosing your
+merge settings.
 
 ::: tip Set up with your AI agent
 The [`relwolf-setup` skill](/guide/ai-setup) can create the files of this guide for you.

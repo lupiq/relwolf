@@ -2,7 +2,7 @@
 
 # relwolf
 
-Release automation for **GitHub, GitLab, Gitea and Forgejo**.
+Open-source release automation for **GitHub, GitLab, Gitea and Forgejo**.
 
 relwolf runs in CI, determines the next version from Conventional Commits or Changesets, and opens a pull or merge
 request with the changelog and configured version updates. Merge it and the next run tags the merge commit and
@@ -30,9 +30,14 @@ Merge the request              → v1.3.0 published on the next run
 
 <img src="docs/public/img/release-example.png" width="760" alt="Illustration of relwolf releasing itself. The proposed minor update from v0.13.0 to v0.14.0 changes four files and publishes the release for commit 596b087." />
 
-See the [actual request](https://github.com/lupiq/relwolf/pull/33) and [resulting release](https://github.com/lupiq/relwolf/releases/tag/v0.14.0).
+See [relwolf’s own configuration](relwolf.yaml), the [actual request](https://github.com/lupiq/relwolf/pull/33) and [resulting release](https://github.com/lupiq/relwolf/releases/tag/v0.14.0).
 The request holds the release state, including the title and introduction you can edit before merging.
 You only need one CI job. There’s no service or database to host.
+
+If you’re looking for a [release-please alternative](https://relwolf.lupiq.io/guide/comparison), relwolf
+supports the same pull request workflow on GitHub, Gitea and Forgejo and uses merge requests on GitLab.
+You can also [version packages with Changesets](https://relwolf.lupiq.io/configuration/changesets) and
+[customise the changelog with git-cliff](https://relwolf.lupiq.io/configuration/changelog).
 
 ## Quick start
 
@@ -170,7 +175,7 @@ or [publish pre-releases](https://relwolf.lupiq.io/guide/pre-releases).
 - [Monorepos](https://relwolf.lupiq.io/configuration/monorepos) for independent packages, linked versions and separate requests.
 - [Updaters](https://relwolf.lupiq.io/configuration/updaters) for manifests, lockfiles, JSONPath and version markers.
 - [Changelog templates](https://relwolf.lupiq.io/configuration/changelog), [AI release notes](https://relwolf.lupiq.io/configuration/ai-release-notes) and [notifications](https://relwolf.lupiq.io/configuration/messages).
-- [Migrating existing projects](https://relwolf.lupiq.io/guide/migrating) and [comparison with release-please](https://relwolf.lupiq.io/guide/comparison).
+- [Migrate existing tags and changelogs](https://relwolf.lupiq.io/guide/migrating) when adopting relwolf.
 - [Docker image](https://relwolf.lupiq.io/reference/docker-image), [environment variables](https://relwolf.lupiq.io/reference/environment-variables) and [troubleshooting](https://relwolf.lupiq.io/reference/troubleshooting).
 
 ## Contributing

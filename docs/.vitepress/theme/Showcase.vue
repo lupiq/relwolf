@@ -66,8 +66,14 @@ onUnmounted(() => {
       <div class="eyebrow">How it works</div>
       <h2>We release relwolf with relwolf.</h2>
       <p>
-        Follow a real release in three illustrations. The release request is a
-        merge request on GitLab and a pull request on GitHub, Gitea and Forgejo.
+        See how we shipped Changesets support in v0.14.0. Our
+        <a
+          href="https://github.com/lupiq/relwolf/blob/main/relwolf.yaml"
+          target="_blank"
+          rel="noopener noreferrer"
+          >relwolf.yaml</a
+        >
+        shows which files we update with each release.
       </p>
       <div class="sequence">
         <div

@@ -283,6 +283,12 @@
   }
 }
 
+.showcase section > p a {
+  color: var(--vp-c-brand-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .sequence {
   margin: 44px 0 28px;
 }
@@ -712,13 +718,26 @@ time {
   }
 }
 
-.legacy-link {
-  &:not(:target) {
-    display: none;
+.comparison {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  gap: 5%;
+  border-top: 1px solid var(--vp-c-divider);
+  margin-top: 48px;
+  padding-top: 32px;
+  p {
+    max-width: 72ch;
+    margin-bottom: 18px;
   }
-  &:target {
-    display: block;
-    margin-bottom: 24px;
+  a {
     color: var(--vp-c-brand-1);
+    font-weight: 600;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+  @media (max-width: 859px) {
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
 }

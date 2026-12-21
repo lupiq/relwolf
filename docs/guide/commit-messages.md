@@ -3,11 +3,11 @@ title: Writing Conventional Commits
 description: Write commit headers, scopes and breaking change footers that relwolf understands. Check messages locally with Husky and commitlint.
 ---
 
-# Commit messages
+# Write Conventional Commits for relwolf {#commit-messages}
 
-relwolf derives the next version and the changelog from your [Conventional Commits](https://www.conventionalcommits.org/).
-The [version rules](/guide/version-rules) describe which commits release what; this page covers how to write and
-enforce good messages.
+relwolf uses your [Conventional Commits](https://www.conventionalcommits.org/) to calculate the next version
+and write the changelog. For example, `fix(search): Handle empty queries` proposes a patch release by default.
+See the [version rules](/guide/version-rules) for minor and major releases.
 
 ## Best practices
 

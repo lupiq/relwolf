@@ -5,9 +5,13 @@ description: Compare supported platforms, changelog templates, version files and
 
 # relwolf vs. release-please
 
-relwolf follows the workflow of Google's [release-please](https://github.com/googleapis/release-please): a release
-request collects the changes, and the next run after merging creates the tag and release. release-please is an excellent tool, but
-it exists for **GitHub only**. relwolf brings the same review-first workflow to **GitLab, Gitea and Forgejo** and runs equally on GitHub.
+relwolf is an open-source alternative to Google’s [release-please](https://github.com/googleapis/release-please)
+for teams that want to review a release before publishing it. Both tools collect changes in a pull request
+and create the tag and release after you merge.
+
+On [GitHub](/guide/github), the choice often comes down to how you version packages and format changelogs.
+For [GitLab CI](/guide/gitlab) or [Gitea and Forgejo Actions](/guide/gitea), relwolf brings that same workflow
+to your existing CI system.
 
 This comparison is based on the source code and documentation of release-please 17.11 and on relwolf's own code and
 tests. Both tools evolve; check their documentation for the latest state.

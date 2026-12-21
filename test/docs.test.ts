@@ -1,6 +1,7 @@
 import {globSync, readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import {parse} from 'yaml';
+import {breadcrumbs} from '../docs/.vitepress/theme/breadcrumbs.js';
 import {showcaseStep} from '../docs/.vitepress/theme/showcase.js';
 import {configSchema, parseConfig} from '../src/config.js';
 
@@ -8,6 +9,31 @@ const read = (path: string): string => readFileSync(path, 'utf8');
 const files = ['README.md', ...globSync('docs/**/*.md')];
 
 describe('documentation', () => {
+  it('links breadcrumb parents and omits unlinked sidebar groups', () => {
+    const sidebar = [
+      {
+        text: 'Guide',
+        link: '/guide/',
+        items: [{text: 'GitHub', link: '/guide/github'}],
+      },
+      {text: 'v1', items: [{text: 'Changelog', link: '/changelog'}]},
+    ];
+    const home = {text: 'relwolf', link: '/'};
+
+    expect(breadcrumbs('guide/github.md', 'GitHub Actions', sidebar)).toEqual([
+      home,
+      {text: 'Guide', link: '/guide/'},
+      {text: 'GitHub', link: ''},
+    ]);
+    expect(breadcrumbs('guide/index.md', 'Setup guides', sidebar)).toEqual([
+      home,
+      {text: 'Guide', link: ''},
+    ]);
+    expect(breadcrumbs('changelog.md', 'Changelog', sidebar)).toEqual([
+      home,
+      {text: 'Changelog', link: ''},
+    ]);
+  });
   it('advances and reverses the release example over three equal scroll intervals', () => {
     const distances = [-1, 0, 299, 300, 599, 600, 900, 901, 450, 0];
 

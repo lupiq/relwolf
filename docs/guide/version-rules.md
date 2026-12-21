@@ -3,10 +3,12 @@ title: Version rules for Conventional Commits
 description: See which commits trigger a patch, minor or major release, how reverts work and what changes before version 1.0.0.
 ---
 
-# Version rules
+# How Conventional Commits determine the next version {#version-rules}
 
-These rules apply to the default strategy, Conventional Commits. With [Changesets](/configuration/changesets), the
-changeset files decide the bump.
+By default, relwolf takes the highest version bump across all eligible commits since the last stable tag.
+For example, a `fix:` and a `feat:` after `v1.2.3` together propose `v1.3.0`. See how to
+[write commit messages](/guide/commit-messages) or use [Changesets](/configuration/changesets) to specify
+the bump in a file instead.
 
 | Commit                                   | Bump  |
 | ---------------------------------------- | ----- |

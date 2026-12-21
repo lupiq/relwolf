@@ -41,8 +41,8 @@ onUnmounted(() => motion.removeEventListener('change', stop));
             <div class="eyebrow">Open source / Release automation</div>
             <h1>Automate releases.<br /><em>Keep control.</em></h1>
             <p>
-              relwolf turns Conventional Commits or Changesets into reviewable
-              release requests. You decide when to ship.
+              relwolf automates releases on GitHub, GitLab, Gitea and Forgejo.
+              Review the version bump and changelog before you merge.
             </p>
             <div class="actions">
               <a class="pill" href="/guide/getting-started"
@@ -95,12 +95,6 @@ onUnmounted(() => motion.removeEventListener('change', stop));
     <Showcase />
     <section class="choices" id="configure-what-you-need">
       <div class="frame">
-        <a
-          id="relwolf-and-release-please"
-          class="legacy-link"
-          href="/guide/comparison"
-          >Read the full comparison with release-please →</a
-        >
         <div class="eyebrow">Configuration</div>
         <h2>Your release process. Your rules.</h2>
         <div class="columns">
@@ -139,6 +133,18 @@ onUnmounted(() => motion.removeEventListener('change', stop));
             >
           </article>
         </div>
+        <article id="relwolf-and-release-please" class="comparison">
+          <h3>An alternative to release-please</h3>
+          <div>
+            <p>
+              If your team uses GitLab, you can review releases in a merge
+              request. On GitHub, Gitea and Forgejo, you use a pull request.
+              Compare how the two tools handle monorepos, changelog templates
+              and version updates.
+            </p>
+            <a href="/guide/comparison">Compare relwolf and release-please →</a>
+          </div>
+        </article>
       </div>
     </section>
     <section class="closing" id="ready-for-your-first-release">

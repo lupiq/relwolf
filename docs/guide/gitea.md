@@ -3,10 +3,12 @@ title: Release automation with Gitea and Forgejo Actions
 description: Set up a runner, token and container job to publish releases on Gitea or Forgejo, including Codeberg.
 ---
 
-# Gitea and Forgejo
+# Automate releases with Gitea and Forgejo Actions {#gitea-and-forgejo}
 
-relwolf works with [Gitea](https://about.gitea.com) and [Forgejo](https://forgejo.org) (including
-[Codeberg](https://codeberg.org)) through their **Actions**. Both are served by the same provider; relwolf selects the appropriate API options for each platform.
+Run relwolf in an Actions workflow on [Gitea](https://about.gitea.com) or [Forgejo](https://forgejo.org),
+including [Codeberg](https://codeberg.org). Each push to your release branch can update a pull request with
+the proposed version and changelog. After you squash-merge it, the next run creates the tag and release.
+relwolf selects the API options for your platform automatically.
 
 The [`relwolf-setup` skill](/guide/ai-setup) can create the files of this guide for you.
 

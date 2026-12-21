@@ -3,11 +3,14 @@ title: Releasing with Changesets
 description: Use changeset files to version JavaScript packages and update changelogs. Learn how relwolf handles workspace tags, private packages and pre-releases.
 ---
 
-# Changesets
+# Automate releases with Changesets {#changesets}
 
-By default relwolf derives versions and changelogs from [Conventional Commits](/guide/version-rules). Repositories
-that use [Changesets](https://changesets.dev) can switch to it instead: changesets decides the versions and writes the
-changelogs. relwolf manages the release request, tags and releases on GitHub, GitLab, Gitea and Forgejo.
+If your JavaScript workspace already uses [Changesets](https://changesets.dev), keep writing changeset files
+to describe each change and choose a version bump. Changesets updates package versions and changelogs.
+relwolf opens the release request and publishes tags and releases after you merge it.
+
+To switch from the default [Conventional Commits strategy](/guide/version-rules), set the strategy in your
+repository’s `relwolf.yaml`.
 
 ```yaml [relwolf.yaml]
 strategy: changesets

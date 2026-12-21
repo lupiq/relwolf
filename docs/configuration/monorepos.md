@@ -3,7 +3,12 @@ title: Monorepo releases
 description: Choose independent or linked versions, share tags and releases, or open separate release requests for packages in a monorepo.
 ---
 
-# Monorepos
+# Manage releases in a monorepo {#monorepos}
+
+With [Conventional Commits](/guide/version-rules), relwolf uses the files each commit touches to decide
+which packages need a release. In this example, a `fix:` commit under `services/api` bumps the Maven service
+independently of the root npm package. If contributors choose version bumps in changeset files, follow
+the [Changesets workspace guide](/configuration/changesets) instead.
 
 ```yaml [relwolf.yaml]
 packages:

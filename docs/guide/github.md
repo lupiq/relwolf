@@ -3,9 +3,13 @@ title: Release automation with GitHub Actions
 description: Configure a GitHub App or token, add the relwolf Action and publish GitHub releases from merged pull requests.
 ---
 
-# GitHub
+# Automate releases with GitHub Actions {#github}
 
-relwolf is available as a Docker container action. It runs on **Linux runners** only.
+Run the relwolf Action on each push to your release branch. It opens a pull request with the next version
+and changelog. Squash-merge it and the next run tags the merge commit and publishes a GitHub release.
+
+The Action runs in a Docker container and requires a **Linux runner**. Choose a token below based on whether
+you need other workflows to run on the release pull request or tag.
 
 ::: tip Set up with your AI agent
 The [`relwolf-setup` skill](/guide/ai-setup) can create the files of this guide for you.

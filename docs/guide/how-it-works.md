@@ -8,6 +8,11 @@ description: Follow both phases of a CI run, from tagging merged requests to pre
 A run on the configured release branch handles merged requests first. It can publish a release and open the next
 request in the same job.
 
+For example, [pull request #33](https://github.com/lupiq/relwolf/pull/33) updated four files for
+[relwolf v0.14.0](https://github.com/lupiq/relwolf/releases/tag/v0.14.0). Compare the diff with the
+[configuration used for that release](https://github.com/lupiq/relwolf/blob/v0.14.0/relwolf.yaml)
+to see which version references relwolf managed.
+
 <img src="/img/relwolf-flow.svg" class="rw-flow-light" width="720" height="612" loading="lazy" decoding="async" alt="Flowchart of a relwolf run: a push starts the CI job, which tags a merged release request if there is one, then prepares or updates the release request if there are releasable commits, and waits for a human to review and merge it." style="max-width:100%;height:auto" />
 <img src="/img/relwolf-flow-dark.svg" class="rw-flow-dark" width="720" height="612" loading="lazy" decoding="async" alt="Flowchart of a relwolf run: a push starts the CI job, which tags a merged release request if there is one, then prepares or updates the release request if there are releasable commits, and waits for a human to review and merge it." style="max-width:100%;height:auto" />
 

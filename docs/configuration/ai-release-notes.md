@@ -3,12 +3,15 @@ title: AI release notes
 description: Configure Copilot CLI, OpenAI-compatible APIs or Anthropic to draft editable release summaries for releases, changelogs and Markdown files.
 ---
 
-# AI release notes
+# Generate AI release notes for review {#ai-release-notes}
 
-relwolf can ask an AI model for release notes for every release. The notes are part of the release request, so you
-can read and edit them before you merge. The feature is **disabled by default**: it is on as soon as `changelog` (release notes
-in the changelog), `release` (release notes in the created release) is set or `additional-files` has at least one entry.
-The other options are only defaults for these outputs, so you do not have to repeat them; without any of them they are an error.
+Use Copilot CLI, an OpenAI-compatible API or Anthropic to draft a summary of each release. Review and edit
+the notes in the release request before you merge. For a working example, see
+[relwolf’s own configuration](https://github.com/lupiq/relwolf/blob/main/relwolf.yaml).
+
+AI release notes are **disabled by default**. Enable at least one output with `changelog` for the changelog,
+`release` for the published release or an entry in `additional-files` for a separate file. Other options
+provide defaults for these outputs and require at least one output.
 
 ```yaml [relwolf.yaml]
 ai-release-notes:
