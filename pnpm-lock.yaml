@@ -207,8 +207,8 @@ importers:
         specifier: 1.1.0
         version: 1.1.0
       '@decimalturn/toml-patch':
-        specifier: 3.3.6
-        version: 3.3.6
+        specifier: 3.3.7
+        version: 3.3.7
       '@manypkg/get-packages':
         specifier: 3.1.0
         version: 3.1.0
@@ -776,8 +776,8 @@ packages:
     resolution: {integrity: sha512-TkeLcaSUnmphauoeGNi1LfsMq+cq4OEfDWiQ2fRfq7PBMYKLks01qiTsl/cgi9M3nAuGc018Lu8b8OXrOEwsAA==}
     engines: {node: '>=22.18.0'}
 
-  '@decimalturn/toml-patch@3.3.6':
-    resolution: {integrity: sha512-x73HVxlKdeiM7bXkMbnfx/DrT8+T2Yao8YDLBTv+k/YlhBJFad+FbbX5olzjwveqUTyA2doJiUZXy7yI3V+QPg==}
+  '@decimalturn/toml-patch@3.3.7':
+    resolution: {integrity: sha512-+3hXu97m/5xMQ+Nf2WEfsSVg7s6FN13mVKk/XAPlp4IGaOMBKl6DiYENj5xhbqV5Z3Zg2Z2zGgscwRaoxUu6gQ==}
     engines: {node: '>=16'}
 
   '@docsearch/css@3.8.2':
@@ -3445,7 +3445,7 @@ snapshots:
 
   '@cspell/url@10.7.0': {}
 
-  '@decimalturn/toml-patch@3.3.6': {}
+  '@decimalturn/toml-patch@3.3.7': {}
 
   '@docsearch/css@3.8.2': {}
 
