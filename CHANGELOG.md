@@ -2,6 +2,16 @@
 
 <!-- git-cliff: end of header -->
 
+## 🍪 [0.21.2](https://github.com/lupiq/relwolf/releases/tag/v0.21.2) - 2026-12-29
+
+[See changes](https://github.com/lupiq/relwolf/compare/v0.21.1...v0.21.2)
+
+### 📦 Build
+
+- **deps**: Update dependency @decimalturn/toml-patch to v3.3.7 (#102) ([9a1ea19](https://github.com/lupiq/relwolf/commit/9a1ea19f2ff4dc0c18c45e6dba9e1ad5572b4453))
+
+---
+
 ## 🌞 [0.21.1](https://github.com/lupiq/relwolf/releases/tag/v0.21.1) - 2026-12-21
 
 [See changes](https://github.com/lupiq/relwolf/compare/v0.21.0...v0.21.1)
